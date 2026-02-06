@@ -1,0 +1,345 @@
+{%- assign product_core_collection = product.metafields.custom.product_core_collection -%}
+{%- assign product_limited_collection = product.metafields.custom.product_limited_collection -%}
+
+{%- assign cleaned_title = product.title | split: ' (' | first | strip -%}
+{%- assign product_title_parts = cleaned_title | split: ' - ' -%}
+{%- assign base_title = product_title_parts[0] | strip -%}
+{%- assign current_color_value = product_title_parts[1] | default: '' | strip -%}
+{%- assign core_products_collection_id = product.metafields.custom.product_core_collection -%}
+{%- assign limited_products_collection_id = product.metafields.custom.product_limited_collection -%}
+<style>
+{%- if core_products_collection_id or limited_products_collection_id -%}
+    fieldset.option-selector.option-Color {
+      display: none !important;
+    }
+  {%- endif -%}
+  
+  .metafield-swatch-wrapper {
+    margin-bottom: 20px;
+  }
+  
+  .metafield-swatch-wrapper .label {
+    margin-bottom: 10px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  
+  .metafield-swatch-wrapper .option-selector__btns {
+    display: flex;
+    flex-wrap: wrap;
+    {% comment %} gap: 8px; {% endcomment %}
+  }
+  
+
+</style>
+
+{%- assign core_products_collection_id = product.metafields.custom.product_core_collection -%}
+{%- if core_products_collection_id -%}
+  {%- assign core_products_collection = collections[core_products_collection_id] -%}
+  {%- if core_products_collection -%}
+    
+    {%- assign current_core_value = '' -%}
+    {%- assign core_label = false -%}
+    
+    {%- for core_product in core_products_collection.products -%}
+      {%- if core_product.id == product.id -%}
+        {%- assign cleaned_core_product_title = core_product.title | split: ' (' | first | strip -%}
+        {%- assign core_product_title_parts = cleaned_core_product_title | split: ' - ' -%}
+        {%- assign core_base_title = core_product_title_parts[0] | strip -%}
+        {%- assign core_value = core_product_title_parts[1] | default: '' | strip -%}
+        
+        {%- if core_base_title == base_title and core_value != blank -%}
+          {%- assign current_core_value = core_value -%}
+          {%- assign core_label = true -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    
+    <div class="metafield-swatch-wrapper metafield-swatch-core option-selector-swatch-{{ count_swatch }}" 
+         data-option="Core"
+         style="margin-bottom: 20px;">
+      
+      <div class="label is_color_selector-true" style="margin-bottom: 10px; font-weight: 500;">
+        Core
+        {% if core_label == true %}
+          <span class="option-selector__label-value js-color-text">: {{ current_core_value }}</span>
+        {% endif %}
+      </div>
+      
+      <div class="option-selector__btns flex flex-wrap" >
+        
+        {%- for core_product in core_products_collection.products -%}
+          {%- assign cleaned_core_product_title = core_product.title | split: ' (' | first | strip -%}
+          {%- assign core_product_title_parts = cleaned_core_product_title | split: ' - ' -%}
+          {%- assign core_base_title = core_product_title_parts[0] | strip -%}
+          {%- assign core_value = core_product_title_parts[1] | default: '' | strip -%}
+          
+          {%- if core_base_title == base_title and core_value != blank -%}
+            {%- assign is_current = false -%}
+            {%- if core_product.id == product.id -%}
+              {%- assign is_current = true -%}
+            {%- endif -%}
+            
+            {%- assign swatch_value = core_value | replace: '"', '' | downcase -%}
+            
+            {%- if is_current -%}
+              <div class="metafield-swatch-current" style="position: relative; display: inline-block;">
+                
+                {%- if is_variant_image_style and core_product.featured_media -%}
+                  <div class="opt-label opt-label--image" style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: core_product.featured_media,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 1; pointer-events: none;"></div>
+                  </div>
+                  
+                {%- elsif settings.swatch_source == 'native' and core_product.metafields.custom.swatch_image -%}
+                  <div class="opt-label opt-label--image" style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: core_product.metafields.custom.swatch_image,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 1; pointer-events: none;"></div>
+                  </div>
+                  
+                {%- else -%}
+                  <div class="opt-label opt-label--swatch btn relative"
+                       data-swatch="{{ swatch_value }}"
+                       style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    
+                    <div style="content: ''; position: absolute; z-index: 0; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background-color: var(--swatch-background-color, #ccc); background-image: var(--swatch-background-image, none); background-repeat: no-repeat; background-position: var(--swatch-crop-align, center); background-size: cover;"></div>
+                    
+                    <div style="content: ''; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; border: 1px #fff solid; border-radius: 50%;"></div>
+                    
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                    
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 2; pointer-events: none;"></div>
+                    
+                  </div>
+                {%- endif -%}
+                
+              </div>
+              
+            {%- else -%}
+              <a href="{{ core_product.url }}" class="color-swatch-link" style="text-decoration: none; color: inherit; display: inline-block;">
+                
+                {%- if is_variant_image_style and core_product.featured_media -%}
+                  <div class="opt-label opt-label--image" style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: core_product.featured_media,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                  </div>
+                  
+                {%- elsif settings.swatch_source == 'native' and core_product.metafields.custom.swatch_image -%}
+                  <div class="opt-label opt-label--image" style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: core_product.metafields.custom.swatch_image,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                  </div>
+                  
+                {%- else -%}
+                  <div class="opt-label opt-label--swatch btn relative"
+                       data-swatch="{{ swatch_value }}"
+                       style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    
+                    <div style="content: ''; position: absolute; z-index: 0; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background-color: var(--swatch-background-color, #ccc); background-image: var(--swatch-background-image, none); background-repeat: no-repeat; background-position: var(--swatch-crop-align, center); background-size: cover;"></div>
+                    
+                    <div style="content: ''; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; border: 1px #fff solid; border-radius: 50%;"></div>
+                    
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                    
+                  </div>
+                {%- endif -%}
+                
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign limited_products_collection_id = product.metafields.custom.product_limited_collection -%}
+{%- if limited_products_collection_id -%}
+  {%- assign limited_products_collection = collections[limited_products_collection_id] -%}
+  {%- if limited_products_collection -%}
+    
+    {%- assign current_limited_value = '' -%}
+    {%- assign limited = false -%}
+    
+    {%- for limited_product in limited_products_collection.products -%}
+      {%- if limited_product.id == product.id -%}
+        {%- assign cleaned_limited_product_title = limited_product.title | split: ' (' | first | strip -%}
+        {%- assign limited_product_title_parts = cleaned_limited_product_title | split: ' - ' -%}
+        {%- assign limited_base_title = limited_product_title_parts[0] | strip -%}
+        {%- assign limited_value = limited_product_title_parts[1] | default: '' | strip -%}
+        
+        {%- if limited_base_title == base_title and limited_value != blank -%}
+          {%- assign current_limited_value = limited_value -%}
+          {%- assign limited = true -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    
+    <div class="metafield-swatch-wrapper metafield-swatch-limited option-selector-swatch-{{ count_swatch }}" 
+         data-option="Limited"
+         style="margin-bottom: 20px;">
+      
+      <div class="label is_color_selector-true" style="margin-bottom: 10px; font-weight: 500;">
+        Limited
+        {% if limited == true %}
+          <span class="option-selector__label-value js-color-text">: {{ current_limited_value }}</span>
+        {% endif %}
+      </div>
+      
+      <div class="option-selector__btns flex flex-wrap" >
+        
+        {%- for limited_product in limited_products_collection.products -%}
+          {%- assign cleaned_limited_product_title = limited_product.title | split: ' (' | first | strip -%}
+          {%- assign limited_product_title_parts = cleaned_limited_product_title | split: ' - ' -%}
+          {%- assign limited_base_title = limited_product_title_parts[0] | strip -%}
+          {%- assign limited_value = limited_product_title_parts[1] | default: '' | strip -%}
+          
+          {%- if limited_base_title == base_title and limited_value != blank -%}
+            {%- assign is_current = false -%}
+            {%- if limited_product.id == product.id -%}
+              {%- assign is_current = true -%}
+            {%- endif -%}
+            
+            {%- assign swatch_value = limited_value | replace: '"', '' | downcase -%}
+            
+            {%- if is_current -%}
+              <div class="metafield-swatch-current" style="position: relative; display: inline-block;">
+                
+                {%- if is_variant_image_style and limited_product.featured_media -%}
+                  <div class="opt-label opt-label--image" style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: limited_product.featured_media,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 1; pointer-events: none;"></div>
+                  </div>
+                  
+                {%- elsif settings.swatch_source == 'native' and limited_product.metafields.custom.swatch_image -%}
+                  <div class="opt-label opt-label--image" style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: limited_product.metafields.custom.swatch_image,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 1; pointer-events: none;"></div>
+                  </div>
+                  
+                {%- else -%}
+                  <div class="opt-label opt-label--swatch btn relative"
+                       data-swatch="{{ swatch_value }}"
+                       style="cursor: default; position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    
+                    <div style="content: ''; position: absolute; z-index: 0; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background-color: var(--swatch-background-color, #ccc); background-image: var(--swatch-background-image, none); background-repeat: no-repeat; background-position: var(--swatch-crop-align, center); background-size: cover;"></div>
+                    
+                    <div style="content: ''; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; border: 1px #fff solid; border-radius: 50%;"></div>
+                    
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                    
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 1px solid #000; border-radius: 50%; z-index: 2; pointer-events: none;"></div>
+                    
+                  </div>
+                {%- endif -%}
+                
+              </div>
+              
+            {%- else -%}
+              <a href="{{ limited_product.url }}" class="color-swatch-link" style="text-decoration: none; color: inherit; display: inline-block;">
+                
+                {%- if is_variant_image_style and limited_product.featured_media -%}
+                  <div class="opt-label opt-label--image" style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: limited_product.featured_media,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                  </div>
+                  
+                {%- elsif settings.swatch_source == 'native' and limited_product.metafields.custom.swatch_image -%}
+                  <div class="opt-label opt-label--image" style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    <div class="opt-label__media media" style="position: relative; z-index: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;">
+                      {%- render 'image',
+                        image: limited_product.metafields.custom.swatch_image,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                  </div>
+                  
+                {%- else -%}
+                  <div class="opt-label opt-label--swatch btn relative"
+                       data-swatch="{{ swatch_value }}"
+                       style="position: relative; --aspect-ratio: 1; width: var(--swatch-picker-image-size, 40px); min-width: 0; height: calc(var(--swatch-picker-image-size, 40px) / var(--aspect-ratio, 1)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: transparent; vertical-align: top;">
+                    
+                    {% comment %} Pseudo-element :before cho màu nền {% endcomment %}
+                    <div style="content: ''; position: absolute; z-index: 0; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background-color: var(--swatch-background-color, #ccc); background-image: var(--swatch-background-image, none); background-repeat: no-repeat; background-position: var(--swatch-crop-align, center); background-size: cover;"></div>
+                    
+                    <div style="content: ''; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; border: 1px #fff solid; border-radius: 50%;"></div>
+                    
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                    
+                  </div>
+                {%- endif -%}
+                
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}

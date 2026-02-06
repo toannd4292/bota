@@ -140,7 +140,7 @@
 
           {% if count_swatch == 2 %}
           {% comment %} ========= Limited swatch ========= {% endcomment %}
-           {% render 'metafields-swatch', product: product, count_swatch: count_swatch %}
+           {% render 'metafields-swatch', product: product, count_swatch: count_swatch, option_selected_value : option.selected_value %}
           {% comment %} End limited swatch {% endcomment %}              
           {% endif %}
           

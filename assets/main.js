@@ -2829,13 +2829,13 @@ const ProductForm = class extends HTMLElement {
    */
   validate() {
     let isAnyValid = true;
-    this.querySelectorAll('variant-picker .option-selector').forEach((el) => {
+    this.querySelectorAll('variant-picker .option-selector:not(.option-selector-metafields)').forEach((el) => {
       // Clear prior errors
       let isValid = true;
       el.querySelectorAll('.label__prefix').forEach((label) => label.remove());
       el.querySelectorAll('.label--contains-error').forEach((label) => label.classList.remove('label--contains-error'));
 
-      // Check for errors
+      // Check for errors 1
       if (el.dataset.selectorType === 'listed') {
         const input = el.querySelector('input');
         const inputIsValid = input.checkValidity();
@@ -4493,7 +4493,7 @@ function renderQuickAdd(block, productData){
       });
     });
   }
-  function visibleCount(){ return window.matchMedia("(max-width: 967.98px)").matches ? 3 : 6; }
+  function visibleCount(){ return window.matchMedia("(max-width: 767.98px)").matches ? 3 : 6; }
   function updateSwatchMoreLabels(root=document){
     root.querySelectorAll(".product-block-options--swatch .product-block-options__inner").forEach(wrap=>{
       const items=Array.from(wrap.querySelectorAll(".product-block-options__item"));
@@ -4824,3 +4824,32 @@ if (document.readyState === 'loading') {
   }
   addEventListener('scroll', () => { if (!ticking){ requestAnimationFrame(()=>{ run(); ticking=false; }); ticking=true; }});
 })();
+document.addEventListener('DOMContentLoaded', function() {
+  const colorSwatchLinks = document.querySelectorAll('.color-swatch-link');
+  
+  colorSwatchLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Get currently selected size
+      const sizeInputs = document.querySelectorAll('fieldset.option-Size input[type="radio"]');
+      let selectedSize = '';
+      
+      sizeInputs.forEach(input => {
+        if (input.checked) {
+          selectedSize = input.value;
+        }
+      });
+      
+      // Redirect to new product with size preserved
+      let newUrl = this.getAttribute('href');
+      
+      if (selectedSize) {
+        // Add size as URL parameter (if theme supports it)
+        newUrl += (newUrl.includes('?') ? '&' : '?') + 'size=' + encodeURIComponent(selectedSize);
+      }
+      
+      window.location.href = newUrl;
+    });
+  });
+});
