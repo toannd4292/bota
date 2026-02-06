@@ -1447,8 +1447,12 @@ span.jdgm-rev__author-wrapper {
 .swatch-style-icon_circle .section-main-product .option-selector .opt-label--swatch:after {
     border: 3px solid white;
 }
-
-.section-main-product label.opt-label.opt-label--swatch.btn.relative {
+.variant-metafields-selected  .opt-label--swatch:after {
+    border-width: 3px;
+    border-color: white;
+    box-shadow: 0 0 0 1px #17181a;    
+}
+.section-main-product .opt-label.opt-label--swatch.btn.relative {
     width: 40px;
     height: 40px;
 }
@@ -1828,7 +1832,7 @@ div#shopify-section-template--26309468094789__collection_list_JEqGg4 {
         justify-content: flex-start;
         gap: 40px;
     }
-    .section-main-product label.opt-label.opt-label--swatch.btn.relative {
+    .section-main-product .opt-label.opt-label--swatch.btn.relative {
         width: 32px !important;
         height: 32px !important;
         margin-top: 0;
@@ -2786,7 +2790,7 @@ button.slider-nav__btn.has-ltr-icon.text-current {
         gap: 16px;
         min-height: 233px;
     }
-    .section-main-product label.opt-label.opt-label--swatch.btn.relative {
+    .section-main-product .opt-label.opt-label--swatch.btn.relative {
         width: 40px;
         height: 40px;
     }
@@ -3475,7 +3479,7 @@ max-width: 211px;
     .option-Size .opt-btn:checked+.opt-label span {
         color: white !important;
     }
-    .section-main-product label.opt-label.opt-label--swatch.btn.relative {
+    .section-main-product .opt-label.opt-label--swatch.btn.relative {
         width: 32px;
         height: 32px;
     }
@@ -3565,14 +3569,14 @@ max-width: 211px;
         row-gap: 50px;
     }
     .product-grid .product-label-container {
-        top: 7.5px;
-        left: 7.5px;
+        top: 24px;
+        left: 24px;
     }
     .block-inner-inner .wishlist-engine {
         position: absolute;
         z-index: 3;
-        top: 4.5px;
-        right: 7.5px;
+        top: 19px;
+        right: 12px;
     }
     .template-collection .price.price--on-sale .price__current span {
         font-size: 16px !important;
@@ -3587,7 +3591,7 @@ max-width: 211px;
     .option-Size label.opt-label.opt-label--btn.btn.relative.text-center {
         width: 46px;
     }
-    .section-main-product label.opt-label.opt-label--swatch.btn.relative {
+    .section-main-product .opt-label.opt-label--swatch.btn.relative {
         width: 32px;
         height: 32px;
     }
@@ -3668,16 +3672,6 @@ max-width: 211px;
         display: block !important;
     }
 }
-@media only screen and (max-width: 967px) {
-.product-block-options__item.is-hidden-by-limit{
-    display:none;
-}
-    .product-grid .product-label-container {
-        top: 7.5px;
-        left: 7.5px;
-    }
-}
-
 
 @media only screen and (max-width: 767.98px) {
     .mobile-label.first-b span.product-label.product-label--out-of-stock.mobile-only {
@@ -3848,7 +3842,7 @@ bottom: 98px;
     #Huratips-Loop .product-block-options--swatch .product-block-options__inner {
         gap: 0;
     }
-    .section-main-product label.opt-label.opt-label--swatch.btn.relative {
+    .section-main-product .opt-label.opt-label--swatch.btn.relative {
         width: 40px !important;
         height: 40px !important;
     }
@@ -4713,7 +4707,7 @@ border-radius: 8px;
     }
     .btn-quick-buy:before {
         content: "";
-        background: url(https://cdn.shopify.com/s/files/1/0700/0935/6605/files/reshot-icon-shopping-bag-XE3TU26KGZ.svg?v=1765794959) center / cover no-repeat;
+        background: url(https://cdn.shopify.com/s/files/1/0558/0197/0820/files/Bag_icon_a8d350a0-2efb-451f-95da-13d53dde56ff.svg?v=1698932872) center / cover no-repeat;
         display: block;
         width: 24px;
         height: 24px;
@@ -5827,12 +5821,3 @@ span.pagination__number:hover {
 }
 
 /* end custom product */
-.template-page main#content {
-    margin-top: 50px;
-}
-.product-price--block .price span {
-    font-weight: 500 !important;
-}
-.btn-form{
-    border-radius:32px;
-}

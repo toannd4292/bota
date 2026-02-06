@@ -25,7 +25,7 @@ fieldset.option-selector.option-Color {
 }
 {% endstyle %}
 {% endunless %}
-<fieldset class="option-selector option-Core option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Core">
+<fieldset class="option-selector option-Core option-selector-metafields option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Core">
     {% assign count_swatch = count_swatch | plus: 1 %}
     
     <div class="option-selector__btns flex flex-wrap" data-handle="chloe-mini-dress-black-copy">
@@ -100,7 +100,7 @@ fieldset.option-selector.option-Color {
                 {% endif %}
 
                 {%- if core_base_title == base_title and core_value != blank -%}
-                    <a href="{{ core_product.url }}" class="color-swatch-link">
+                    <a href="{{ core_product.url }}" class="color-swatch-link {% if product.selected_or_first_available_variant.title contains core_value %} variant-metafields-selected {% endif %}">
                     {%- if is_variant_image_style -%}
                         <label class="opt-label opt-label--image">
                         <div class="opt-label__media media">
@@ -158,7 +158,7 @@ fieldset.option-selector.option-Color {
 {%- assign base_title = product_title_parts[0] | strip -%}
 {%- assign current_limited_value = product_title_parts[1] | default: '' | strip -%}
 {%- assign limited = false -%}
-<fieldset class="option-selector option-Limited option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Limited">
+<fieldset class="option-selector option-Limited option-selector-metafields option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Limited">
     {% assign count_swatch = count_swatch | plus: 1 %}
     
     <div class="option-selector__btns flex flex-wrap" data-handle="chloe-mini-dress-black-copy">
@@ -176,7 +176,7 @@ fieldset.option-selector.option-Color {
                 {% if current_limited_value contains limited_value %}
                     {%- assign limited = true -%}
                 {% endif %}
-                <input type="radio" class="opt-btn visually-hidden focus-label " name="{{ option_id }}-option" id="{{ option_id }}-opt-{{ value_index0 }}" value="{{ value | escape }}" required{% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{% if option.selected_value == value %} checked{% endif %}{% endif %}>
+                {% comment %} <input type="radio" class="opt-btn visually-hidden focus-label " name="{{ option_id }}-option" id="{{ option_id }}-opt-{{ value_index0 }}" value="{{ value | escape }}" required{% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{% if option.selected_value == value %} checked{% endif %}{% endif %}> {% endcomment %}
 
                 {%- if limited_base_title == base_title and limited_value != blank -%}
                     {%- if is_variant_image_style -%}
@@ -226,13 +226,12 @@ fieldset.option-selector.option-Color {
                 {%- assign limited_product_title_parts = cleaned_limited_product_title | split: ' - ' -%}
                 {%- assign limited_base_title = limited_product_title_parts[0] | strip -%}
                 {%- assign limited_value = limited_product_title_parts[1] | default: '' | strip -%}
-
                                 
                 {% if current_limited_value contains limited_value %}
                     {%- assign limited = true -%}
                 {% endif %}
                 {%- if limited_base_title == base_title and limited_value != blank -%}
-                    <a href="{{ limited_product.url }}" class="color-swatch-link">
+                    <a href="{{ limited_product.url }}" class="color-swatch-link {% if product.selected_or_first_available_variant.title contains limited_value %} variant-metafields-selected {% endif %}">
                     {%- if is_variant_image_style -%}
                         <label class="opt-label opt-label--image">
                         <div class="opt-label__media media">
@@ -278,6 +277,13 @@ fieldset.option-selector.option-Color {
     
     </div>
 
-    <legend class="label is_color_selector-true">Limited{% if limited == true %}<span class="option-selector__label-value js-color-text">: {{ current_limited_value }}</span>{%  if product_limited_collection and product_colors_collection %}{% style %} fieldset.option-selector.option-Color span.option-selector__label-value, fieldset.option-selector.option-Color .option-selector__btns>input+label { display: none; } {% endstyle %} {% endif %} {% endif %}</legend>
+    <legend class="label is_color_selector-true">
+      Limited
+      {% if limited == true %}
+        <span class="option-selector__label-value js-color-text">: {{ current_limited_value }}</span> 
+        {%  if product_limited_collection and product_colors_collection %}{% style %} fieldset.option-selector.option-Color span.option-selector__label-value, fieldset.option-selector.option-Color .option-selector__btns>input+label { display: none; } {% endstyle %} {% endif %} 
+      {% endif %}
+    </legend>
+    
 </fieldset>
 {%- endif -%}
