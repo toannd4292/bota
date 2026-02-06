@@ -1,0 +1,330 @@
+{% comment %}
+  Parameters:
+  - product {Object} - Product object.
+  - product_form_id {String} - Product form ID.
+  - media_ratio {Number} - Media aspect ratio.
+  - block {Object} - Block object.
+  - dynamic_availability_mode {String} - Dynamic availability mode, 'selection' or 'down', default is 'selection'.
+
+  Dependencies:
+  - Custom select component
+
+  Usage:
+  {% render 'variant-picker', product: product, product_form_id: product_form_id, block: block %}
+{% endcomment %}
+{%- assign product_core_collection = product.metafields.custom.product_core_collection -%}
+{%- assign product_limited_collection = product.metafields.custom.product_limited_collection -%}
+{%- assign product_colors_collection = product.metafields.custom.product_colors_collection -%}
+
+{%- unless product.has_only_default_variant -%}
+  {%- if product.variants.size > 1 or block.settings.show_single -%}
+    <script src="{{ 'variant-picker.js' | asset_url }}" defer></script>
+
+    <variant-picker
+        class="no-js-hidden"
+        data-url="{{ product.url }}"
+        data-update-url="{{ update_url | default: false }}"
+        data-availability="{{ block.settings.dynamic_availability }}"
+        data-availability-mode="{{ dynamic_availability_mode | default: 'selection' }}">
+      {% assign count_swatch = 0 %}
+      {%- for option in product.options_with_values -%}
+        {%- capture option_id %}{{ product_form_id }}-{{ option.name | handle }}{% endcapture -%}
+        {%- liquid
+          assign is_color_selector = false
+          assign is_variant_image_style = false
+          assign show_size_chart = false
+          assign is_dropdown = false
+
+          if settings.swatch_source == 'theme' and settings.swatch_option_name contains option.name and settings.swatch_method == 'variant-images'
+            assign is_color_selector = true
+            assign is_variant_image_style = true
+            assign option_index0 = forloop.index0
+          elsif settings.swatch_source == 'theme' and settings.swatch_option_name contains option.name and settings.swatch_method == 'swatches'
+            assign is_color_selector = true
+          else
+            assign native_swatch_options = option.values | where: 'swatch'
+            if settings.swatch_source == 'native' and native_swatch_options.size > 0
+              assign is_color_selector = true
+              assign is_native_swatch_style = true
+            endif
+          endif
+
+          if is_variant_image_style or is_native_swatch_style
+            assign img_sizes = settings.swatch_picker_image_size | append: 'px'
+            assign img_widths = settings.swatch_picker_image_size | times: 2 | append: ', ' | append: settings.swatch_picker_image_size
+            if settings.swatch_style == 'icon_square'
+              assign img_aspect_ratio = null
+              assign img_crop_align = null
+            else
+              assign img_aspect_ratio = 1
+              assign img_crop_align = settings.swatch_crop_align
+            endif
+          endif
+
+          if is_color_selector
+            if settings.swatch_style == 'dropdown'
+              assign is_dropdown = true
+            endif
+          elsif block.settings.selector_style == 'dropdown'
+            assign is_dropdown = true
+          endif
+
+          if block.settings.enable_size_chart and block.settings.size_chart_variant == option.name and block.settings.size_chart_page != blank
+            assign show_size_chart = true
+          endif
+        -%}
+
+        {%- if show_size_chart -%}
+          {%- capture size_chart_link -%}
+            <modal-opener class="no-js-hidden" data-modal="size-chart-{{ product.id }}-{{ section.id }}">
+              <button type="button" class="link block text-sm size-chart-link" aria-haspopup="dialog">
+                <span class="size-chart-link__icon">{%- render 'icon', icon: 'ruler', size: 'small' -%}</span>
+                <span class="size-chart-link__text underline">{{- block.settings.size_chart_label -}}</span>
+              </button>
+            </modal-opener>
+            <noscript>
+              <a href="{{ block.settings.size_chart_page.url }}" class="link">{{ block.settings.size_chart_label }}</a>
+            </noscript>
+          {%- endcapture -%}
+        {%- endif -%}
+
+        {%- if is_dropdown -%}
+          {%- if is_variant_image_style -%}
+            <style>
+              {%- for value in option.values -%}
+                {%- for variant in product.variants -%}
+                  {%- if variant.options[option_index0] == value -%}
+                    #{{ option_id }} [data-swatch="{{ value | replace: '"', '\"' | downcase }}"] {
+                      --swatch-background-color: transparent;
+                      --swatch-background-image: url({{ variant.featured_media | image_url: width: 40, height: 40, crop: settings.swatch_crop_align }});
+                    }
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endfor -%}
+            </style>
+          {%- endif -%}
+          {%- capture selector_label -%}
+            <label class="label" id="{{ option_id }}-label">{{- option.name -}}</label>
+          {%- endcapture -%}
+          <div class="option-selector" data-selector-type="dropdown" data-option="{{ option.name | escape }}">
+            {%- if show_size_chart -%}
+              <div class="flex justify-between">
+                {{ selector_label }}
+                {{ size_chart_link }}
+              </div>
+            {%- else -%}
+              {{ selector_label }}
+            {%- endif -%}
+            {%- liquid
+              if section.settings.select_first_variant or product.variants.size == 1
+                assign selected_value = option.selected_value
+              else
+                if product.selected_variant
+                  assign selected_value = option.selected_value
+                else
+                  assign selected_value = ''
+                endif
+              endif
+            -%}
+            <script src="{{ 'custom-select.js' | asset_url }}" defer></script>
+            {% render 'custom-select',
+              id: option_id,
+              option_values: option.values,
+              selected_value: selected_value,
+              swatches: is_color_selector,
+              native_swatches: is_native_swatch_style
+            %}
+          </div>
+        {%- else -%}
+          {% assign count_swatch = count_swatch | plus: 1 %}
+
+          {% if count_swatch == 2 %}
+          {% comment %} ========= Limited swatch ========= {% endcomment %}
+           {% render 'metafields-swatch', product: product, count_swatch: count_swatch %}
+          {% comment %} End limited swatch {% endcomment %}              
+          {% endif %}
+          
+          <fieldset class="option-selector option-{{- option.name -}} {% if option.name == 'Color' or option.name == 'Core' or option.name == 'Limited' %} option-selector-swatch option-selector-swatch-{{ count_swatch }} {% endif %}" data-selector-type="listed" data-option="{{ option.name | escape }}">
+            {%- if show_size_chart -%}
+              <div class="flex justify-between">
+                <legend class="label">{{- option.name -}}</legend>
+                {{ size_chart_link }}
+              </div>
+            {%- else -%}
+              <legend class="label is_color_selector-{{ is_color_selector }}">{{- option.name -}}{% if is_color_selector %}<span class="option-selector__label-value js-color-text">: {% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{{ option.selected_value }}{% endif %}</span>{% endif %}</legend>
+            {%- endif -%}
+
+            <div class="option-selector__btns flex flex-wrap">
+              {%- for value in option.values -%}
+                {%- assign value_index0 = forloop.index0 -%}
+                <input type="radio" class="opt-btn visually-hidden focus-label js-option" name="{{ option_id }}-option" id="{{ option_id }}-opt-{{ value_index0 }}" value="{{ value | escape }}" required{% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{% if option.selected_value == value %} checked{% endif %}{% endif %}>
+                
+                {%- if is_variant_image_style -%}
+                  {%- for variant in product.variants -%}
+                    {%- if variant.options[option_index0] == value -%}
+                      <label class="opt-label opt-label--image" for="{{ option_id }}-opt-{{ value_index0 }}">
+                        <div class="opt-label__media media">
+                          {%- render 'image',
+                            image: variant.featured_media,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                          -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %}js-value">{{ value }}</span>
+                      </label>
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- elsif settings.swatch_source == 'native' and value.swatch.image -%}
+                  <label class="opt-label opt-label--image" for="{{ option_id }}-opt-{{ value_index0 }}">
+                    <div class="opt-label__media media">
+                      {%- render 'image',
+                        image: value.swatch.image,
+                        sizes: img_sizes,
+                        widths: img_widths,
+                        custom_aspect_ratio: img_aspect_ratio,
+                        custom_crop: img_crop_align
+                      -%}
+                    </div>
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %}js-value">{{ value }}</span>
+                  </label>
+
+                {%- elsif settings.swatch_source == 'native' and value.swatch.color -%}
+                  <label class="opt-label opt-label--swatch btn relative"
+                    data-swatch="{{ value | replace: '"', '' | downcase }}"
+                    for="{{ option_id }}-opt-{{ value_index0 }}"
+                    style="--swatch-background-color: rgb({{ value.swatch.color.rgb }})">
+                    <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %}js-value">{{ value }}</span>
+                  </label>
+
+                {%- else -%}
+                  {%- liquid
+                    assign is_swatch = false
+                    if is_color_selector and settings.swatch_method == 'swatches'
+                      assign is_swatch = true
+                    endif
+                  -%}
+                  <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative text-center"{% if is_swatch %}
+                    data-swatch="{{ value | replace: '"', '' | downcase }}"{% endif %}
+                    for="{{ option_id }}-opt-{{ value_index0 }}">
+                    <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %}js-value">{{ value }}</span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+                
+              <!-- Append color variant swatches from metafield -->
+              {%- if is_color_selector and block.settings.show_color_variant_swatches -%}
+                {% comment %} Color swatch {% endcomment %}
+                {%- assign color_products_collection_id = product.metafields.custom.product_colors_collection -%}
+                {%- if color_products_collection_id and option.name == "Color" -%}
+                  {%- assign color_products_collection = collections[color_products_collection_id] -%}
+                  {%- if color_products_collection -%}
+
+                    {%- assign cleaned_title = product.title | split: ' (' | first | strip -%}
+                    {%- assign product_title_parts = cleaned_title | split: ' - ' -%}
+                    {%- assign base_title = product_title_parts[0] | strip -%}
+                    {%- assign current_color_value = product_title_parts[1] | default: '' | strip -%}
+                    
+                    {%- for color_product in color_products_collection.products -%}
+                      {%- if color_product.id != product.id -%}
+                        {%- assign cleaned_color_product_title = color_product.title | split: ' (' | first | strip -%}
+                        {%- assign color_product_title_parts = cleaned_color_product_title | split: ' - ' -%}
+                        {%- assign color_base_title = color_product_title_parts[0] | strip -%}
+                        {%- assign color_value = color_product_title_parts[1] | default: '' | strip -%}
+
+                        {%- if color_base_title == base_title and color_value != blank -%}
+                          <a href="{{ color_product.url }}" class="color-swatch-link">
+                            {%- if is_variant_image_style -%}
+                              <label class="opt-label opt-label--image">
+                                <div class="opt-label__media media">
+                                  {%- render 'image',
+                                    image: color_product.featured_media,
+                                    sizes: img_sizes,
+                                    widths: img_widths,
+                                    custom_aspect_ratio: img_aspect_ratio,
+                                    custom_crop: img_crop_align
+                                  -%}
+                                </div>
+                                <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ color_value }}</span>
+                              </label>
+                            {%- elsif settings.swatch_source == 'native' and color_product.metafields.custom.swatch_image -%}
+                              <label class="opt-label opt-label--image">
+                                <div class="opt-label__media media">
+                                  {%- render 'image',
+                                    image: color_product.metafields.custom.swatch_image,
+                                    sizes: img_sizes,
+                                    widths: img_widths,
+                                    custom_aspect_ratio: img_aspect_ratio,
+                                    custom_crop: img_crop_align
+                                  -%}
+                                </div>
+                                <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ color_value }}</span>
+                              </label>
+                            {%- else -%}
+                              {%- assign is_swatch = false -%}
+                              {%- if settings.swatch_method == 'swatches' -%}
+                                {%- assign is_swatch = true -%}
+                              {%- endif -%}
+                              <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative"
+                                data-swatch="{{ color_value | replace: '"', '' | downcase }}">
+                                <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ color_value }}</span>
+                              </label>
+                            {%- endif -%}
+                          </a>
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {% comment %} End color swatch {% endcomment %}
+
+              {%- endif -%}
+            </div>
+
+          </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+
+      <script type="application/json">
+        {"variants": {{- product.variants | json -}},"formatted": {
+          {%- for variant in product.variants -%}
+            "{{ variant.id }}":{"price":{% if settings.product_currency_code_enabled %}{{ variant.price | money_with_currency | json }}{% else %}{{ variant.price | money | json }}{% endif %}
+              {%- if variant.compare_at_price > variant.price -%}
+                ,"compareAtPrice":{{ variant.compare_at_price | money | json -}}
+              {%- endif -%}
+              {%- if variant.unit_price_measurement -%}
+                ,"unitPrice":{{ variant.unit_price | money | json -}}
+              {%- endif -%}
+              {%- if variant.inventory_management != nil and variant.inventory_quantity <= 0 -%}
+                ,"inventory":"none"
+              {%- endif -%}
+            }{%- unless forloop.last %},{% endunless -%}
+          {%- endfor -%}
+        }}
+      </script>
+    </variant-picker>
+
+    <noscript>
+      <div class="product-info__select"{% if product.has_only_default_variant %} hidden{% endif %}>
+        <label class="label" for="variants-{{ product.id }}-{{ section.id }}">
+          {{- 'products.product.product_variants' | t -}}
+        </label>
+        <div class="select relative">
+          <select class="select w-full" id="variants-{{ product.id }}-{{ section.id }}" name="id" form="{{ product_form_id }}">
+            {%- for variant in product.variants -%}
+              <option value="{{ variant.id }}"
+                      {% if variant == current_variant %}selected{% endif %}
+                      {% if variant.available == false %}disabled{% endif %}>
+                {{- variant.title -}}
+                {%- if variant.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}
+                - {{ variant.price | money | strip_html }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      </div>
+    </noscript>
+  {%- endif -%}
+{%- endunless -%}

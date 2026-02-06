@@ -1,0 +1,116 @@
+  <div class="prod-brand__wrap">
+    <div class="prod-brand__top">
+      {% if section.settings.heading != blank %}<p class="prod-brand__heading">{{ section.settings.heading }}</p>{% endif %}
+      {% if section.settings.subheading != blank %}<p class="prod-brand__subheading">{{ section.settings.subheading }}</p>{% endif %}
+    </div>
+    <div class="prod-brand__items">
+      {% for block in section.blocks %}
+        {% if block.type == 'item' %}
+          <div class="prod-brand__item" {{ block.shopify_attributes }}>
+            <div class="prod-brand__img" style="{% if block.settings.bg_image != blank %}background-image:url('{{ block.settings.bg_image | image_url: width: 1200 }}');{% endif %}">
+              {% if block.settings.icon != blank %}<span><img src="{{ block.settings.icon | image_url: width: 80 }}" alt=""></span>{% endif %}
+            </div>
+            <div class="prod-brand__content" style="background-color: {{ block.settings.card_bg }}">
+              {% if block.settings.title != blank %}<p class="title">{{ block.settings.title }}</p>{% endif %}
+              {% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <style>
+    #shopify-section-{{ section.id }}.prod-brand{padding:160px 0}
+    #shopify-section-{{ section.id }} .prod-brand__wrap{max-width:1792px;margin:0 auto}
+    #shopify-section-{{ section.id }} .prod-brand__top{max-width:650px;margin:0 auto 48px;text-align:center}
+    html[dir=rtl] #shopify-section-{{ section.id }} .prod-brand__top{text-align:right}
+    #shopify-section-{{ section.id }} .prod-brand__top .prod-brand__heading{font-weight:500;font-size:48px;line-height:140%;letter-spacing:-.96px;margin:0 0 8px;color:var(--textColor, currentColor);font-family:var(--font-body-family, inherit)}
+    #shopify-section-{{ section.id }} .prod-brand__top p{max-width:500px;margin:0 auto;font-weight:500;font-size:24px;line-height:140%;letter-spacing:-.48px;color:#1e242699;font-family:var(--font-body-family, inherit)}
+    #shopify-section-{{ section.id }} .prod-brand__items{display:flex;gap:20px;flex-wrap:nowrap}
+    #shopify-section-{{ section.id }} .prod-brand__item{width:100%;border-radius:12px;overflow:hidden}
+    #shopify-section-{{ section.id }} .prod-brand__img{position:relative;overflow:hidden;background-size:cover;background-repeat:no-repeat;background-position:center;min-height:360px}
+    #shopify-section-{{ section.id }} .prod-brand__img span{position:absolute;display:flex;justify-content:center;align-items:center;top:32px;left:32px;width:56px;height:56px;border-radius:50%;background-color:#fffc}
+    #shopify-section-{{ section.id }} .prod-brand__img span img{width:20px;height:20px}
+    #shopify-section-{{ section.id }} .prod-brand__content{padding:40px;text-align:center}
+    #shopify-section-{{ section.id }} .prod-brand__content .title{font-weight:500;font-size:32px;line-height:130%;letter-spacing:-.64px;margin:0 0 12px;color:var(--textColor, currentColor);font-family:var(--font-body-family, inherit)}
+    #shopify-section-{{ section.id }} .prod-brand__content p{font-weight:500;font-size:18px;line-height:140%;letter-spacing:-.36px;color:#1e242699;font-family:var(--font-body-family, inherit)}
+    @media (max-width:1919px){
+      #shopify-section-{{ section.id }}.prod-brand{padding:120px 0}
+      #shopify-section-{{ section.id }} .prod-brand__wrap{max-width:1344px}
+      #shopify-section-{{ section.id }} .prod-brand__top{max-width:500px;margin:0 auto 40px}
+      #shopify-section-{{ section.id }} .prod-brand__top .prod-brand__heading{font-size:36px;letter-spacing:-.72px}
+      #shopify-section-{{ section.id }} .prod-brand__top p{font-size:18px;letter-spacing:-.36px}
+      #shopify-section-{{ section.id }} .prod-brand__item{border-radius:9px}
+      #shopify-section-{{ section.id }} .prod-brand__img{max-height:270px;min-height:270px}
+      #shopify-section-{{ section.id }} .prod-brand__img span{top:24px;left:24px;width:42px;height:42px}
+      #shopify-section-{{ section.id }} .prod-brand__img span img{width:15px;height:15px}
+      #shopify-section-{{ section.id }} .prod-brand__content{height:calc(100% - 270px);padding:30px}
+      #shopify-section-{{ section.id }} .prod-brand__content .title{font-size:24px;margin-bottom:9px}
+      #shopify-section-{{ section.id }} .prod-brand__content p{font-size:16px}
+    }
+    @media (max-width:1439px){
+      #shopify-section-{{ section.id }}.prod-brand{padding:120px 48px}
+      #shopify-section-{{ section.id }} .prod-brand__img{max-height:220px;min-height:220px}
+      #shopify-section-{{ section.id }} .prod-brand__content{height:calc(100% - 220px);padding:20px}
+    }
+    @media (max-width:991px){
+      #shopify-section-{{ section.id }}.prod-brand{padding:16px 16px 64px}
+      #shopify-section-{{ section.id }} .prod-brand__wrap{padding-bottom:0}
+      #shopify-section-{{ section.id }} .prod-brand__top{margin:0 0 32px;text-align:left}
+      #shopify-section-{{ section.id }} .prod-brand__top .prod-brand__heading{font-size:28px;line-height:120%;letter-spacing:-.56px}
+      #shopify-section-{{ section.id }} .prod-brand__top p{max-width:343px;font-size:16px;margin:0}
+      #shopify-section-{{ section.id }} .prod-brand__img{max-height:212px;min-height:212px}
+      #shopify-section-{{ section.id }} .prod-brand__img span{top:20px;left:20px;width:40px;height:40px}
+      #shopify-section-{{ section.id }} .prod-brand__content{height:calc(100% - 212px);padding:20px}
+      #shopify-section-{{ section.id }} .prod-brand__content .title{font-size:20px;margin-bottom:8px}
+      #shopify-section-{{ section.id }} .prod-brand__content p{font-size:14px;line-height:130%}
+    }
+    @media (max-width:768px){
+      #shopify-section-{{ section.id }} .prod-brand__items{flex-direction:column}
+      #shopify-section-{{ section.id }} .prod-brand__content{height:auto}
+    }
+    @media (max-width:478px){
+      #shopify-section-{{ section.id }} .prod-brand__items{gap:24px}
+      #shopify-section-{{ section.id }} .prod-brand__top .prod-brand__heading{max-width:65%}
+      #shopify-section-{{ section.id }} .prod-brand__img span img{width:16px;height:16px}
+    }
+  </style>
+
+{% schema %}
+{
+  "name": "Prod brand",
+  "tag": "section",
+  "class": "section prod-brand",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "BetterMe is a Brand of Purpose" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Your purchase helps us to support the mission to bring healthy lifestyle to everyone." }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Brand item",
+      "settings": [
+        { "type": "image_picker", "id": "bg_image", "label": "Background image" },
+        { "type": "image_picker", "id": "icon", "label": "Icon (circle)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Diversity" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "With technology, bio-individual approach and human coaching we create tailored holistic solutions for all." },
+        { "type": "color", "id": "card_bg", "label": "Card background", "default": "#f4f5f7" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Prod brand",
+      "blocks": [
+        { "type": "item", "settings": { "title": "Diversity" } },
+        { "type": "item", "settings": { "title": "Equity" } },
+        { "type": "item", "settings": { "title": "Inclusion" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}{% endstylesheet %}
+{% javascript %}{% endjavascript %}

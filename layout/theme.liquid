@@ -1,0 +1,749 @@
+{%- liquid
+  assign rtl_langs = 'ar,arc,dv,fa,ha,he,khw,ks,ku,ps,ur,yi' | split: ','
+  assign current_lang = localization.language.iso_code | split: '-' | first
+  if rtl_langs contains current_lang
+    assign lang_dir = 'rtl'
+  else
+    assign lang_dir = 'ltr'
+  endif
+-%}
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{{ lang_dir }}"> 
+  <style>
+:root {
+  --price-was-color: {{ settings.price_was_color | default: '#adb3bc' }};
+  --price-sale-color: {{ settings.price_sale_color | default: '#df4243' }};
+}
+</style>
+
+<head>
+  {%- render 'doc-head-core' -%}
+  {%- render 'doc-head-social' -%}
+
+  {%- liquid
+    assign base_font = settings.type_base_font
+    assign base_font_bold = base_font | font_modify: 'weight', 'bolder'
+    assign base_font_medium = base_font | font_modify: 'weight', '500'
+    assign base_font_italic = base_font | font_modify: 'style', 'italic'
+    assign base_font_bold_italic = base_font_bold | font_modify: 'style', 'italic'
+    assign heading_font = settings.type_heading_font
+    assign logo_font = settings.type_logo_font
+    assign nav_font = settings.type_nav_font
+    assign nav_font_600 = nav_font | font_modify: 'weight', '600'
+  -%} 
+<style>
+  @font-face {
+      font-family: 'Roobert Pro'; 
+      src: url('https://cdn.shopify.com/s/files/1/0700/0935/6605/files/Roobert-Regular.woff2?v=1758700189') format('woff2'),
+      url('https://cdn.shopify.com/s/files/1/0700/0935/6605/files/Roobert-Regular.woff?v=1758700190') format('woff');
+      font-weight:600!important;      
+      font-style: normal;
+      font-display: swap;
+  }
+  @font-face {
+      font-family: "RoobertPRO";
+      src: url("https://cdn.shopify.com/s/files/1/0700/0935/6605/files/Roobert-Regular.woff2?v=1758700189") format("woff2"), url("https://cdn.shopify.com/s/files/1/0700/0935/6605/files/Roobert-Regular.woff?v=1758700190") format("woff");
+      font-weight:600!important;
+      font-style: normal;
+      font-display: swap;
+  }
+    {% comment %} @font-face {
+      font-family: 'Roobert Pro'; 
+      src: url(https://store.betterme.world/cdn/shop/t/296/assets/RoobertPRO-Medium.woff2);
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+  }
+  @font-face {
+    font-family: "RoobertPRO";
+    src: url(https://store.betterme.world/cdn/shop/t/296/assets/RoobertPRO-Medium.woff2);
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  } {% endcomment %}
+  body,
+  * {
+    font-family: "Roobert Pro" !important;
+    font-weight:600!important;
+  }
+  body * {
+    font-weight:600!important;
+    letter-spacing: -0.45px;
+}
+</style>
+
+  <style>
+    {{- base_font | font_face: font_display: 'fallback' -}}
+    {{- base_font_bold | font_face: font_display: 'fallback' -}}
+    {{- base_font_medium | font_face: font_display: 'fallback' -}}
+    {{- base_font_italic | font_face: font_display: 'fallback' -}} 
+    {{- base_font_bold_italic | font_face: font_display: 'fallback' -}}
+    {{- heading_font | font_face: font_display: 'fallback' -}}
+    {{- logo_font | font_face: font_display: 'fallback' -}}
+    {{- nav_font | font_face: font_display: 'fallback' -}}
+    {{- nav_font_600 | font_face: font_display: 'fallback' -}}
+
+    {%- render 'doc-head-styles' -%}
+  </style>
+
+  {{ 'main.css' | asset_url | stylesheet_tag: preload: true }}
+{{ 'custom.css' | asset_url | stylesheet_tag: preload: true }}
+  {%- if settings.swatch_source == 'theme' and settings.swatch_value_list != blank -%}
+    <link rel="stylesheet" href="{{ 'swatches.css' | asset_url }}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ 'swatches.css' | asset_url }}"></noscript>
+  {%- endif -%}
+
+  {%- unless base_font.system? -%}
+    <link rel="preload" as="font" href="{{ base_font | font_url }}" type="font/woff2" crossorigin>
+  {%- endunless -%}
+
+  {%- unless heading_font.system? -%}
+    <link rel="preload" as="font" href="{{ heading_font | font_url }}" type="font/woff2" crossorigin>
+  {%- endunless -%}
+
+  <script>
+    document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+
+    window.theme = {
+      info: {
+        name: 'Symmetry',
+        version: '8.0.0'
+      },
+      device: {
+        hasTouch: window.matchMedia('(any-pointer: coarse)').matches,
+        hasHover: window.matchMedia('(hover: hover)').matches
+      },
+      mediaQueries: {
+        md: '(min-width: 768px)',
+        productMediaCarouselBreak: '(min-width: 1041px)'
+      },
+      routes: {
+        base: '{{ shop.url }}',
+        cart: '{{ routes.cart_url }}',
+        cartAdd: '{{ routes.cart_add_url }}.js',
+        cartUpdate: '{{ routes.cart_update_url }}.js',
+        predictiveSearch: '{{ routes.predictive_search_url }}'
+      },
+      strings: {
+        cartTermsConfirmation: {{ 'cart.terms.confirmation' | t | json }},
+        cartItemsQuantityError: {{ 'cart.items.quantity_error' | t: quantity: '[QUANTITY]' | json }},
+        generalSearchViewAll: {{ 'general.search.view_all' | t | json }},
+        noStock: {{ 'products.variant.no_stock' | t | json }},
+        noVariant: {{ 'products.variant.non_existent' | t | json }},
+        productsProductChooseA: {{ 'products.product.choose_a' | t | json }},
+        generalSearchPages: {{ 'general.search.pages' | t | json }},
+        generalSearchNoResultsWithoutTerms: {{ 'general.search.no_results_without_terms' | t | json }},
+        shippingCalculator: {
+          singleRate: {{ 'cart.shipping_calculator.single_rate' | t | json }},
+          multipleRates: {{ 'cart.shipping_calculator.multiple_rates' | t | json }},
+          noRates: {{ 'cart.shipping_calculator.no_rates' | t | json }}
+        },
+        regularPrice: {{ 'products.product.price.regular_price' | t | json }},
+        salePrice: {{ 'products.product.price.sale_price' | t | json }}
+      },
+      settings: {
+        moneyWithCurrencyFormat: {{ shop.money_with_currency_format | json }},
+        cartType: {{ settings.cart_type | json }},
+        afterAddToCart: {{ settings.after_add_to_cart | json }},
+        quickbuyStyle: {{ settings.quickbuy_style | json }},
+        externalLinksNewTab: {{ settings.external_links_new_tab | json }},
+        internalLinksSmoothScroll: {{ settings.internal_links_smooth_scroll | json }}
+      }
+    }
+
+    theme.inlineNavigationCheck = function() {
+      var pageHeader = document.querySelector('.pageheader'),
+          inlineNavContainer = pageHeader.querySelector('.logo-area__left__inner'),
+          inlineNav = inlineNavContainer.querySelector('.navigation--left');
+      if (inlineNav && getComputedStyle(inlineNav).display != 'none') {
+        var inlineMenuCentered = document.querySelector('.pageheader--layout-inline-menu-center'),
+            logoContainer = document.querySelector('.logo-area__middle__inner');
+        if(inlineMenuCentered) {
+          var rightWidth = document.querySelector('.logo-area__right__inner').clientWidth,
+              middleWidth = logoContainer.clientWidth,
+              logoArea = document.querySelector('.logo-area'),
+              computedLogoAreaStyle = getComputedStyle(logoArea),
+              logoAreaInnerWidth = logoArea.clientWidth - Math.ceil(parseFloat(computedLogoAreaStyle.paddingLeft)) - Math.ceil(parseFloat(computedLogoAreaStyle.paddingRight)),
+              availableNavWidth = logoAreaInnerWidth - Math.max(rightWidth, middleWidth) * 2 - 40;
+          inlineNavContainer.style.maxWidth = availableNavWidth + 'px';
+        }
+
+        var firstInlineNavLink = inlineNav.querySelector('.navigation__item:first-child'),
+            lastInlineNavLink = inlineNav.querySelector('.navigation__item:last-child');
+        if (lastInlineNavLink) {
+          var inlineNavWidth = null;
+          if(document.querySelector('html[dir=rtl]')) {
+            inlineNavWidth = firstInlineNavLink.offsetLeft - lastInlineNavLink.offsetLeft + firstInlineNavLink.offsetWidth;
+          } else {
+            inlineNavWidth = lastInlineNavLink.offsetLeft - firstInlineNavLink.offsetLeft + lastInlineNavLink.offsetWidth;
+          }
+          if (inlineNavContainer.offsetWidth >= inlineNavWidth) {
+            pageHeader.classList.add('pageheader--layout-inline-permitted');
+            var tallLogo = logoContainer.clientHeight > lastInlineNavLink.clientHeight + 20;
+            if (tallLogo) {
+              inlineNav.classList.add('navigation--tight-underline');
+            } else {
+              inlineNav.classList.remove('navigation--tight-underline');
+            }
+          } else {
+            pageHeader.classList.remove('pageheader--layout-inline-permitted');
+          }
+        }
+      }
+    };
+
+    theme.setInitialHeaderHeightProperty = () => {
+      const section = document.querySelector('.section-header');
+      if (section) {
+        document.documentElement.style.setProperty('--theme-header-height', Math.ceil(section.clientHeight) + 'px');
+      }
+    };
+  </script>
+
+  <script src="{{ 'main.js' | asset_url }}" defer></script>
+
+  {%- if request.design_mode -%}
+    <script src="{{ 'theme-editor.js' | asset_url }}" defer data-contact="{{ shop.email | escape }}"></script>
+  {%- endif -%}
+
+  {% if settings.animations_enabled_desktop %}
+    <script src="{{ 'animate-on-scroll.js' | asset_url }}" defer></script>
+    {{ 'animate-on-scroll.css' | asset_url | stylesheet_tag: preload: true }}
+  {% endif %}
+
+  {{ content_for_header }}
+
+  {%- if settings.custom_html_head -%}
+    <!-- CC Custom Head Start -->
+    {{- settings.custom_html_head -}}
+    <!-- CC Custom Head End -->
+  {%- endif -%}
+
+  {{ 'inline.css' | asset_url | stylesheet_tag }}
+  {{ 'items_multicolumn_light_new.css' | asset_url | stylesheet_tag }}
+  {{ 'snize_search.css' | asset_url | stylesheet_tag }}
+{% if template contains 'collection' %}
+  {{ 'https://cdn.shopify.com/s/files/1/0382/4185/files/ajaxinate.js?937' | script_tag }}
+{% endif %}
+
+</head>
+
+<body class="template-{{ template | split: '.' | first | handle }}
+    {%- if template.suffix %} template-suffix-{{ template.suffix }}{% endif -%}
+    {%- if settings.swatch_source == 'native' %} swatch-source-native swatch-method-swatches swatch-style-{{ settings.swatch_style }}
+    {%- elsif settings.swatch_source == 'theme' %} swatch-source-theme swatch-method-{{ settings.swatch_method }} swatch-style-{{ settings.swatch_style }}{% endif -%}
+    {%- if settings.animations_enabled_desktop %} cc-animate-enabled{% endif -%}
+    ">
+
+  <a class="skip-link visually-hidden" href="#content" data-cs-role="skip">{{ 'accessibility.skip_to_content' | t }}</a>
+
+  {%- sections 'header-group' -%}
+
+  <main id="content" role="main">
+    <div class="container cf">
+
+      {{ content_for_layout }}
+
+    </div>
+  </main>
+
+  {%- if request.path != '/challenge' -%}
+    <div id="pagefooter">
+      {%- sections 'footer-group' -%}
+    </div>
+
+    {%- sections 'overlay-group' -%}
+  {%- endif -%}
+
+
+  <a href="#" class="page-shade" aria-label="{{ 'general.navigation.close' | t }}"></a>
+  <div class="overlay fixed top-0 right-0 bottom-0 left-0 js-overlay"></div>
+
+  {%- if settings.after_add_to_cart == 'notification' -%}
+    <script src="{{ 'added-notification.js' | asset_url }}" defer></script>
+    <template id="AddedNotification">
+      <added-notification class="added-notification added-notification--hidden">
+        <div class="added-notification__message-area">
+          <div class="added-notification__message-title"></div>
+          <div class="added-notification__message-text underline-child">{{ 'products.product.added_to_cart_with_link_html' | t: cart_url: routes.cart_url }}</div>
+        </div>
+        <div class="added-notification__button-area">
+          <button type="button" class="added-notification__close" aria-label="{{ 'general.icon_labels.close' | t | escape }}">
+            {%- render 'icon-close' -%}
+          </button>
+        </div>
+      </added-notification>
+    </template>
+  {%- endif -%}
+{% if template contains 'collection' %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var pag = document.getElementById('Huratips-Pagination');
+  if (!pag) return;
+
+  var loadingTimer;
+  function setLoading(on){
+    clearTimeout(loadingTimer);
+    if (on) {
+      loadingTimer = setTimeout(function(){ pag.classList.add('is-loading'); }, 80);
+    } else {
+      pag.classList.remove('is-loading');
+    }
+  }
+
+  function reInit(){
+    var root = document.querySelector('#Huratips-Loop') || document;
+    if (typeof window.bootNow === 'function') window.bootNow(root);
+    setLoading(false); 
+  }
+
+  if (typeof Ajaxinate !== 'undefined') {
+    new Ajaxinate({
+      container: '#Huratips-Loop',
+      pagination: '#Huratips-Pagination',
+      callback: reInit
+    });
+    if (Ajaxinate.prototype.addContent && !Ajaxinate.prototype.__patchedSpinner) {
+      var _add = Ajaxinate.prototype.addContent;
+      Ajaxinate.prototype.addContent = function(html){
+        _add.call(this, html);
+        reInit(); 
+      };
+      Ajaxinate.prototype.__patchedSpinner = true;
+    }
+  }
+
+  var sentinel = pag.querySelector('a,button,span') || pag;
+  if ('IntersectionObserver' in window && sentinel) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) setLoading(true);
+      });
+    }, { rootMargin: '0px 0px 200px 0px', threshold: 0.01 });
+    io.observe(sentinel);
+  }
+
+  if ('MutationObserver' in window) {
+    var mo = new MutationObserver(function(){
+      var txt = (pag.textContent || '').trim();
+      var hasLoadingWord = /loading/i.test(txt);
+      var hasNextLink = !!pag.querySelector('a[href]');
+      if (hasLoadingWord || (!hasNextLink && pag.innerHTML.trim() !== "")) {
+        setLoading(true);
+      }
+      if (!hasNextLink && !hasLoadingWord && pag.innerHTML.trim() === "") {
+        setLoading(false);
+      }
+    });
+    mo.observe(pag, { childList: true, subtree: true, characterData: true });
+  }
+});
+</script>
+
+{% endif %}
+<div id="qb-modal" class="quickbuy-container" aria-hidden="true">
+  <div class="inner" role="dialog" aria-modal="true">
+    <div class="top-b">
+    <p class="mobile-text">Product Details</p>
+    <button class="close-detail" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M1.002 10.896 10.898 1m-9.899.005 9.9 9.893" stroke="#1E2426" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg></button>
+  </div>
+    <div class="qb-modal-content"></div>
+  </div>
+</div>
+<style>
+ #Huratips-Pagination .btn {
+  position: relative;
+}
+
+#Huratips-Pagination.is-loading .btn {
+  color: transparent !important;
+  font-size: 0 !important;
+}
+#Huratips-Pagination.is-loading .btn::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 38px; height: 38px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,.15);
+  border-top-color: rgba(0,0,0,.6);
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+</style>
+{% style %}
+.mobile-text{
+  display:none;
+}
+.quickbuy-container  .slider {
+
+    scrollbar-color: #fff transparent;
+}
+.quickbuy-container .inner {
+    overflow: auto;
+    background: #fff;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+    padding: 16px;
+    position: relative;
+    max-width: 1104px;
+    width: 100%;
+    border-radius: 24px;
+        padding: 0px;
+}
+.product-policies {
+    font: 500 18px / 25px RoobertPRO;
+    letter-spacing: -.02em;
+    color: #1e242699;
+    font-weight: 500;
+    margin: 0px;
+}
+button.btn.btn--large.add-to-cart {
+    padding: 21px !important;
+}
+.price-container.cs-nw {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dee1e6;
+}
+#qb-modal .img-ar img {
+    position: unset !important;
+}
+#qb-modal .thumbnails .slider__grid {
+    gap: 10px;
+    flex-direction: column;
+}
+#qb-modal .media-gallery .media-gallery__inner {
+    display: flex;
+    flex-direction: row-reverse;
+}
+#qb-modal .img-ar:before {
+  padding: 0px !important;
+}
+@media screen and (min-width: 992px) {
+    #qb-modal product-form.js-product.product-info.quickbuy-content.spaced-row.container {
+        padding: 0;
+        margin: 0;
+        justify-content: space-between;
+        gap: 48px;
+        padding: 48px 48px 24px 24px;
+    }
+}
+@media (min-width: 1040px) {
+    #qb-modal .product-info .media-gallery-size-large {
+        width: 55%;
+    }
+    #qb-modal .product-info .media-gallery-size-large+.product-column-right {
+        width: calc(45% - 44px);
+        margin: 0px;
+    }
+}
+
+@media screen and (min-width: 992px) {
+  #qb-modal .product-form .product-title {
+      font: 500 24px / 26.4px RoobertPRO;
+  }
+  #qb-modal .product-info__price span.money {
+      font: 600 18px/25.2px RoobertPRO !important;
+      font-size: 18px !important;
+  }
+
+  #qb-modal .media-gallery .product-media--image .theme-img {
+      max-height: 480px;
+      position: unset;
+      border-radius:6px;
+  }
+}
+
+#qb-modal .thumbnails .slider__grid {
+    max-height: 475px;
+    overflow: scroll;
+    background: white;
+}
+#qb-modal .thumbnails .slider__item {
+    width: 64px;
+}
+#qb-modal .thumbnails .thumbnail {
+ /* height: 90px; */
+}
+#qb-modal .img-ar--contain img {
+    border-radius: 6px;
+}
+#qb-modal .thumbnails .thumbnail:after {
+    height: 0;
+}
+    #qb-modal .product-info .media-gallery-size-large + .product-column-right {
+     
+        margin-left: 0;
+    }
+        #qb-modal product-form.js-product.product-info.quickbuy-content.spaced-row.container {
+  
+        max-height: 540px;
+        overflow: hidden;
+    }
+   #qb-modal .slider-nav.slider-nav--floating.desktop-only.js-only {
+    display: none;
+}
+    .quickbuy-container .inner{
+      max-width:840px;
+        max-height: 540px;
+    }
+      #qb-modal .product-policies,  #qb-modal .product-form .label {
+
+    font-size: 14px;
+  }
+
+    #qb-modal .product-form .quantity-submit-row {
+    margin-bottom: 0;
+    margin-top: 20px;
+}
+    #qb-modal .product-form .quantity-submit-row .quantity-submit-row__submit button[type=submit] {
+    font-size: 16px;
+    height:46px;
+  }
+     #qb-modal span.size-chart-link__text.underline {
+    font-size: 14px;
+}
+@media screen and (max-width: 1440px) {
+     #qb-modal .product-info .media-gallery-size-large + .product-column-right {
+     
+        margin-left: 0;
+    }
+        #qb-modal product-form.js-product.product-info.quickbuy-content.spaced-row.container {
+  
+        max-height: unset;
+        overflow: hidden;
+    }
+   #qb-modal .slider-nav.slider-nav--floating.desktop-only.js-only {
+    display: none;
+}
+    .quickbuy-container .inner{
+      max-width:840px;
+        max-height: 540px;
+    }
+}
+@media screen and (max-width: 679px) {
+      .quickbuy-container .inner {
+        max-width: 840px;
+        max-height: 740px;
+        height: 80vh;
+    }
+ .mobile-text {
+    display: block;
+    margin-bottom: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+  .quickbuy-container .inner {
+      border-radius: 8px 8px 0 0;
+      position: absolute !important;
+  }
+    .top-b {
+        display: flex
+;
+        padding: 1px 16px;
+        position: sticky;
+        top: 0;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(30, 36, 38, .1);
+        background: #fff;
+        z-index: 9;
+        font-weight: 600;
+    }
+.quickbuy-container .close-detail {
+    position: initial;
+}
+    .qb-modal-content {
+        padding-top: 16px;
+    }
+.qb-modal-content carousel-slider {
+ margin-left: 16px;
+        min-height: 226px;
+  
+}
+    #qb-modal .product-policies, #qb-modal .product-form .label {
+        font-size: 16px;
+    }
+}
+@media screen and (min-width: 1920px) {
+  #qb-modal product-form.js-product.product-info.quickbuy-content.spaced-row.container {
+    max-height: 712px;
+    overflow: hidden;
+}
+#qb-modal .thumbnails .slider__grid {
+    max-height: 638px;
+    overflow: scroll;
+    background: white;
+}
+  .quickbuy-container .inner {
+    max-height: 712px;
+}
+  #qb-modal .product-form .product-title {
+      letter-spacing: -.96px;
+      font: 500 32px / 32.5px RoobertPRO;
+  }
+ 
+   #qb-modal .product-info__price span.money {
+      font: 600 24px / 33.6px RoobertPRO !important;
+      font-size: 24px !important;
+  }
+  .quickbuy-container .inner {
+    max-width: 1104px;}
+        #qb-modal .media-gallery .product-media--image .theme-img,   #qb-modal video  {
+        max-height: 622px;}
+        #qb-modal .thumbnails .thumbnail {
+    width: 84px;
+    min-width: 84px;
+    height: 118px;
+    min-height: 118px;
+}
+#qb-modal .thumbnails .slider__grid
+ {
+    gap: 14px;
+}
+#qb-modal .thumbnails .slider__item {
+    width: 90px;
+}
+    #qb-modal label.opt-label.opt-label--btn.btn.relative.text-center {
+        width: 56px;
+        min-width: 56px;
+        max-width: 56px;
+        max-height: 48px;
+        border-radius: 12px !important;
+    }
+}
+{% endstyle %}
+<script>
+(function(){
+  let lastY = 0;
+
+  const OPEN_SELECTOR  = '.mob-fil, .toggle-btn.utility-bar__item.toggle-btn--revealed-desktop';
+  const CLOSE_SELECTOR = '.filters__close, .filter-shade, .apply-btn, [data-toggle-filters]:not(.mob-fil):not(.toggle-btn.utility-bar__item.toggle-btn--revealed-desktop)';
+
+  function lock(){
+    lastY = window.scrollY || document.documentElement.scrollTop || 0;
+    document.documentElement.classList.add('no-scroll');
+    document.body.classList.add('no-scroll');
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${lastY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+  }
+  function unlock(){
+    document.documentElement.classList.remove('no-scroll');
+    document.body.classList.remove('no-scroll');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    window.scrollTo(0, lastY || 0);
+  }
+
+  document.addEventListener('click', function(e){
+    const openBtn  = e.target.closest(OPEN_SELECTOR);
+    const closeBtn = !openBtn && e.target.closest(CLOSE_SELECTOR);
+
+    if (openBtn)  { e.preventDefault(); if (!document.documentElement.classList.contains('no-scroll')) lock(); }
+    if (closeBtn) { e.preventDefault(); if (document.documentElement.classList.contains('no-scroll')) unlock(); }
+  }, true);
+})();
+</script>
+{% if template contains 'collection' %}
+<div id="btnToTop" class="btn_toTop" aria-label="Lên đầu trang" role="button" tabindex="0">
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24.175 21.367 24 21.195l-.175.172-10.03 9.848a2.085 2.085 0 0 1-2.923-2.976L24 15.35l13.128 12.89a2.085 2.085 0 0 1-2.922 2.975z" fill="#fff" stroke="#000" stroke-width=".5"></path>
+  </svg>
+</div>
+
+<style>
+.btn_toTop, .btn_toTop.white { transition: background-color .3s ease; }
+.btn_toTop {
+  position: fixed;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  right: 64px;
+  bottom: 145px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  cursor: pointer;
+  background-color: #000;
+  z-index: 1300;
+}
+.btn_toTop.is-show { display: flex; }
+.btn_toTop:hover { background-color: #111; }
+.btn_toTop svg { pointer-events: none; }
+@media (max-width: 767.98px){
+  .btn_toTop {         right: 16px !important;
+        bottom: 90px;
+        width: 56px !important;
+        height: 56px !important; }
+}
+</style>
+
+<script>
+(() => {
+  function getBtn(){ return document.getElementById('btnToTop'); }
+  function vh(){ return Math.max(window.innerHeight, document.documentElement.clientHeight || 0); }
+  function sy(){ return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
+  let raf = 0;
+  function toggle(){
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const btn = getBtn();
+      if (!btn) return;
+      btn.classList.toggle('is-show', sy() >= vh());
+      
+      // Check footer - both mobile and desktop
+      var footer = document.getElementById('pagefooter') || document.querySelector('footer, .footer');
+      if(footer){
+        var footerRect = footer.getBoundingClientRect();
+        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        var docHeight = document.documentElement.scrollHeight;
+        var isAtFooter = footerRect.top < viewportHeight;
+        var scrolledToBottom = (sy() + viewportHeight) >= (docHeight - 200);
+        
+        if(isAtFooter || scrolledToBottom){
+          btn.classList.add('at-footer');
+        }else{
+          btn.classList.remove('at-footer');
+        }
+      }
+    });
+  }
+  function goTop(){
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch { window.scrollTo(0, 0); }
+  }
+  function init(){
+    const btn = getBtn();
+    if (!btn) return;
+    btn.addEventListener('click', goTop);
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTop(); }
+    });
+    window.addEventListener('scroll', toggle, { passive: true });
+    window.addEventListener('resize', toggle);
+    toggle();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  document.addEventListener('shopify:section:load', init);
+})();
+</script>
+{% endif %}
+
+
+</body>
+</html>

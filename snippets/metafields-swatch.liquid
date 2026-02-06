@@ -1,0 +1,283 @@
+{% comment %} Core swatch {% endcomment %}
+{%- assign product_core_collection = product.metafields.custom.product_core_collection -%}
+{%- assign product_limited_collection = product.metafields.custom.product_limited_collection -%}
+{%- assign product_colors_collection = product.metafields.custom.product_colors_collection -%}
+
+{%- assign core_products_collection_id = product.metafields.custom.product_core_collection -%}
+{%- if core_products_collection_id -%}
+
+{%- assign cleaned_title = product.title | split: ' (' | first | strip -%}
+{%- assign product_title_parts = cleaned_title | split: ' - ' -%}
+{%- assign base_title = product_title_parts[0] | strip -%}
+{%- assign current_core_value = product_title_parts[1] | default: '' | strip -%}
+{%- assign core_label = false -%}
+{% if product_core_collection and product_limited_collection %}
+{% style %}
+fieldset.option-selector.option-Color {
+    display: none;
+}
+{% endstyle %}
+{% endif %}
+{% unless product_colors_collection %}
+{% style %}
+fieldset.option-selector.option-Color {
+    display: none;
+}
+{% endstyle %}
+{% endunless %}
+<fieldset class="option-selector option-Core option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Core">
+    {% assign count_swatch = count_swatch | plus: 1 %}
+    
+    <div class="option-selector__btns flex flex-wrap" data-handle="chloe-mini-dress-black-copy">
+
+    
+        {%- assign core_products_collection = collections[core_products_collection_id] -%}
+        {%- if core_products_collection -%}
+        
+            {%- for core_product in core_products_collection.products -%}
+                
+                {%- if core_product.id == product.id -%}
+                {%- assign cleaned_core_product_title = core_product.title | split: ' (' | first | strip -%}
+                {%- assign core_product_title_parts = cleaned_core_product_title | split: ' - ' -%}
+                {%- assign core_base_title = core_product_title_parts[0] | strip -%}
+                {%- assign core_value = core_product_title_parts[1] | default: '' | strip -%}
+                {% if current_core_value contains core_value %}
+                    {%- assign core_label = true -%}
+                {% endif %}
+
+                <input type="radio" class="opt-btn visually-hidden focus-label " name="{{ option_id }}-option" id="{{ option_id }}-opt-{{ value_index0 }}" value="{{ value | escape }}" required{% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{% if option.selected_value == value %} checked{% endif %}{% endif %}>
+
+                {%- if core_base_title == base_title and core_value != blank -%}
+                    {%- if is_variant_image_style -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: core_product.featured_media,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- elsif settings.swatch_source == 'native' and core_product.metafields.custom.swatch_image -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: core_product.metafields.custom.swatch_image,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- else -%}
+                        {%- assign is_swatch = false -%}
+                        {%- if settings.swatch_method == 'swatches' -%}
+                        {%- assign is_swatch = true -%}
+                        {%- endif -%}
+                        <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative"
+                        data-swatch="{{ core_value | replace: '"', '' | downcase }}">
+                        <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- endif -%}
+                {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+            {%- for core_product in core_products_collection.products -%}
+                
+                {%- if core_product.id != product.id -%}
+                {%- assign cleaned_core_product_title = core_product.title | split: ' (' | first | strip -%}
+                {%- assign core_product_title_parts = cleaned_core_product_title | split: ' - ' -%}
+                {%- assign core_base_title = core_product_title_parts[0] | strip -%}
+                {%- assign core_value = core_product_title_parts[1] | default: '' | strip -%}
+                {% if current_core_value contains core_value %}
+                    {%- assign core_label = true -%}
+                {% endif %}
+
+                {%- if core_base_title == base_title and core_value != blank -%}
+                    <a href="{{ core_product.url }}" class="color-swatch-link">
+                    {%- if is_variant_image_style -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: core_product.featured_media,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- elsif settings.swatch_source == 'native' and core_product.metafields.custom.swatch_image -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: core_product.metafields.custom.swatch_image,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- else -%}
+                        {%- assign is_swatch = false -%}
+                        {%- if settings.swatch_method == 'swatches' -%}
+                        {%- assign is_swatch = true -%}
+                        {%- endif -%}
+                        <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative"
+                        data-swatch="{{ core_value | replace: '"', '' | downcase }}">
+                        <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ core_value }}</span>
+                        </label>
+                    {%- endif -%}
+                    </a>
+                {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- endif -%}
+    
+    </div>
+    <legend class="label is_color_selector-true">Core{% if core_label == true %}<span class="option-selector__label-value js-color-text">: {{ current_core_value }}</span>{%  if product_limited_collection and product_colors_collection %}{% style %} fieldset.option-selector.option-Color span.option-selector__label-value, fieldset.option-selector.option-Color .option-selector__btns>input+label { display: none; } {% endstyle %} {% endif %} {% endif %}</legend>
+</fieldset>
+{%- endif -%}
+{% comment %} End core swatch {% endcomment %}
+ 
+{%- assign limited_products_collection_id = product.metafields.custom.product_limited_collection -%}
+{%- if limited_products_collection_id -%}
+
+{%- assign cleaned_title = product.title | split: ' (' | first | strip -%}
+{%- assign product_title_parts = cleaned_title | split: ' - ' -%}
+{%- assign base_title = product_title_parts[0] | strip -%}
+{%- assign current_limited_value = product_title_parts[1] | default: '' | strip -%}
+{%- assign limited = false -%}
+<fieldset class="option-selector option-Limited option-selector-swatch option-selector-swatch-{{count_swatch }} " data-selector-type="listed" data-option="Limited">
+    {% assign count_swatch = count_swatch | plus: 1 %}
+    
+    <div class="option-selector__btns flex flex-wrap" data-handle="chloe-mini-dress-black-copy">
+    
+        {%- assign limited_products_collection = collections[limited_products_collection_id] -%}
+        {%- if limited_products_collection -%}
+
+            {%- for limited_product in limited_products_collection.products -%}
+                
+                {%- if limited_product.id == product.id -%}
+                {%- assign cleaned_limited_product_title = limited_product.title | split: ' (' | first | strip -%}
+                {%- assign limited_product_title_parts = cleaned_limited_product_title | split: ' - ' -%}
+                {%- assign limited_value = limited_product_title_parts[1] | default: '' | strip -%}
+                {%- assign limited_base_title = limited_product_title_parts[0] | strip -%}
+                {% if current_limited_value contains limited_value %}
+                    {%- assign limited = true -%}
+                {% endif %}
+                <input type="radio" class="opt-btn visually-hidden focus-label " name="{{ option_id }}-option" id="{{ option_id }}-opt-{{ value_index0 }}" value="{{ value | escape }}" required{% if section.settings.select_first_variant or product.variants.size == 1 or product.selected_variant %}{% if option.selected_value == value %} checked{% endif %}{% endif %}>
+
+                {%- if limited_base_title == base_title and limited_value != blank -%}
+                    {%- if is_variant_image_style -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: limited_product.featured_media,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- elsif settings.swatch_source == 'native' and limited_product.metafields.custom.swatch_image -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: limited_product.metafields.custom.swatch_image,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- else -%}
+                        {%- assign is_swatch = false -%}
+                        {%- if settings.swatch_method == 'swatches' -%}
+                        {%- assign is_swatch = true -%}
+                        {%- endif -%}
+                        <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative"
+                        data-swatch="{{ limited_value | replace: '"', '' | downcase }}">
+                        <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- endif -%}
+                {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+            {%- for limited_product in limited_products_collection.products -%}
+                
+                {%- if limited_product.id != product.id -%}
+                {%- assign cleaned_limited_product_title = limited_product.title | split: ' (' | first | strip -%}
+                {%- assign limited_product_title_parts = cleaned_limited_product_title | split: ' - ' -%}
+                {%- assign limited_base_title = limited_product_title_parts[0] | strip -%}
+                {%- assign limited_value = limited_product_title_parts[1] | default: '' | strip -%}
+
+                                
+                {% if current_limited_value contains limited_value %}
+                    {%- assign limited = true -%}
+                {% endif %}
+                {%- if limited_base_title == base_title and limited_value != blank -%}
+                    <a href="{{ limited_product.url }}" class="color-swatch-link">
+                    {%- if is_variant_image_style -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: limited_product.featured_media,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- elsif settings.swatch_source == 'native' and limited_product.metafields.custom.swatch_image -%}
+                        <label class="opt-label opt-label--image">
+                        <div class="opt-label__media media">
+                            {%- render 'image',
+                            image: limited_product.metafields.custom.swatch_image,
+                            sizes: img_sizes,
+                            widths: img_widths,
+                            custom_aspect_ratio: img_aspect_ratio,
+                            custom_crop: img_crop_align
+                            -%}
+                        </div>
+                        <span class="{% if settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- else -%}
+                        {%- assign is_swatch = false -%}
+                        {%- if settings.swatch_method == 'swatches' -%}
+                        {%- assign is_swatch = true -%}
+                        {%- endif -%}
+                        <label class="opt-label {% if is_swatch %}opt-label--swatch{% else %}opt-label--btn{% endif %} btn relative"
+                        data-swatch="{{ limited_value | replace: '"', '' | downcase }}">
+                        <span class="{% if is_swatch and settings.swatch_style != 'listed' %}visually-hidden {% endif %} js-value">{{ limited_value }}</span>
+                        </label>
+                    {%- endif -%}
+                    </a>
+                {%- endif -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+        {%- endif -%}
+    
+    </div>
+
+    <legend class="label is_color_selector-true">Limited{% if limited == true %}<span class="option-selector__label-value js-color-text">: {{ current_limited_value }}</span>{%  if product_limited_collection and product_colors_collection %}{% style %} fieldset.option-selector.option-Color span.option-selector__label-value, fieldset.option-selector.option-Color .option-selector__btns>input+label { display: none; } {% endstyle %} {% endif %} {% endif %}</legend>
+</fieldset>
+{%- endif -%}

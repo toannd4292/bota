@@ -1,0 +1,343 @@
+<ul class="navigation__tier-1">
+  {% for link in linklists[link_list].links %}
+    {%- liquid
+      assign has_dropdown = false
+      assign use_columns = false
+      assign small_promo_count = 0
+      assign link_title_sanitised = link.title | downcase | strip
+
+      if link.links != blank
+        assign has_dropdown = true
+      endif
+
+      if link.levels >= 2
+        assign use_columns = true
+      else
+        for block in section.blocks
+          assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip
+          if dropdown_link_title_sanitised == link_title_sanitised
+            assign use_columns = true
+            assign has_dropdown = true
+          endif
+        endfor
+      endif
+
+      # Biến để lưu ảnh từ setting (block)
+      assign setting_image = null
+      assign setting_alt = ''
+      assign setting_title = ''
+
+      for block in section.blocks
+        assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip
+        if dropdown_link_title_sanitised == link_title_sanitised and block.type == 'menu-promotion-small'
+          assign small_promo_count = small_promo_count | plus: 1
+          # Lưu thông tin ảnh từ setting nếu có
+          if block.settings.image != blank
+            assign setting_image = block.settings.image
+            assign setting_alt = block.settings.image.alt | default: block.settings.title | default: link.title
+            assign setting_title = block.settings.title | default: ''
+          endif
+        endif
+      endfor
+
+      # Get default image from first link (chỉ dùng khi không có setting image)
+      assign default_image = null
+      assign default_alt = ''
+      if link.links.first.object.featured_image != blank and setting_image == null
+        assign default_image = link.links.first.object.featured_image
+        assign default_alt = link.links.first.object.featured_image.alt | default: link.links.first.title
+      elsif link.links.first.object.image != blank and setting_image == null
+        assign default_image = link.links.first.object.image  
+        assign default_alt = link.links.first.object.image.alt | default: link.links.first.title
+      endif
+
+      if use_columns and link.levels == 1
+        assign column_count = 1 | plus: small_promo_count
+      else
+        assign column_count = link.links.size | plus: small_promo_count
+      endif
+    -%}
+    <li class="navigation__item{% if has_dropdown %} navigation__item--with-children {% if use_columns %}navigation__item--with-mega-menu{% else %}navigation__item--with-small-menu{% endif %}{% endif %}{% if featured_links contains link.title %} featured-link{% endif %}{% if link.active %} navigation__item--active{% endif %}">
+      <a href="{{ link.url }}" class="navigation__link" {% if has_dropdown %}aria-haspopup="true" aria-expanded="false" aria-controls="NavigationTier2-{{ forloop.index }}{% if mobile %}-mob{% endif %}"{% endif %}>
+        {{- link.title | escape -}}  
+      </a> 
+
+      {% if has_dropdown %}
+        <a class="navigation__children-toggle" href="#" aria-label="{{ 'general.navigation.show_links' | t }}">{% render 'icon-toggle-menu', stroke_width: 1.3 %}</a>
+
+        <div id="NavigationTier2-{{ forloop.index }}{% if mobile %}-mob{% endif %}" class="navigation__tier-2-container navigation__child-tier">
+          {%- for block in section.blocks -%}
+            {%- assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip -%}
+            {%- if dropdown_link_title_sanitised == link_title_sanitised and block.type == 'menu-promotion-large' -%}
+              <div class="navigation__wide-promotion{% if block.settings.enable_fade %} navigation__wide-promotion--with-fade{% endif %}" {{ block.shopify_attributes }}>
+                <div class="container">
+                  <div class="flexible-layout valign-middle">
+                    {%- if block.settings.desktop_image != blank and mobile == false -%}
+                      <div class="column column--half {% if block.settings.image_position == 'right' %}column--order-push-desktop{% endif %}">
+                        <div class="container__breakout">
+                          {%- render 'image' with block.settings.desktop_image, size_cols_desktop: 2, loading: 'manual' -%}
+                        </div>
+                      </div>
+                    {%- endif -%}
+                    {%- if block.settings.mobile_image != blank and mobile == true -%}
+                      <div class="column column--full">
+                        <div class="container__breakout">
+                          {%- render 'image' with block.settings.mobile_image, size_cols_desktop: 2, loading: 'manual' -%}
+                        </div>
+                      </div>
+                    {%- endif -%}
+
+                    <div class="column column--{% if block.settings.desktop_image == blank %}full{% else %}half{% endif %} align-ltr-{{ block.settings.text_alignment }}">
+                      <div class="feature-text-paired">
+                        {%- if block.settings.show_countdown -%}
+                          {%- capture countdown_html -%}
+                            <style>
+                              .countdown-container-id-{{ block.id }} .countdown {
+                                --countdown-desktop-size: {{ block.settings.number_size }}px;
+                              }
+                            </style>
+
+                            <div class="countdown-container-id-{{ block.id }} lightly-spaced-row countdown-font-{{ block.settings.number_font }} countdown-divider-{{ block.settings.divider_type }}">
+                              {% render 'countdown-timer',
+                                end_date: block.settings.end_date,
+                                end_time: block.settings.end_time,
+                                end_text: block.settings.end_text,
+                                end_midnight: true,
+                                hide_on_end: block.settings.hide_on_end,
+                                show_labels: block.settings.show_timer_labels
+                              %}
+                            </div>
+                          {%- endcapture -%}
+                          {%- if block.settings.countdown_position == 'top' -%}{{ countdown_html }}{%- endif -%}
+                        {%- endif -%}
+
+                        {%- if block.settings.subheading != blank -%}
+                          <div class="subheading subheading--over">{{ block.settings.subheading | escape }}</div>
+                        {%- endif -%}
+
+                        {% if block.settings.title != blank %}
+                          <div class="majortitle in-content h1">{{ block.settings.title | escape }}</div>
+                        {% endif %}
+
+                        {%- if block.settings.show_countdown and block.settings.countdown_position == 'under-heading' -%}{{ countdown_html }}{%- endif -%}
+
+                        {%- if block.settings.text != blank -%}
+                          <div class="rte lightly-spaced-row">{{ block.settings.text }}</div>
+                        {%- endif -%}
+
+                        {%- if block.settings.show_countdown and block.settings.countdown_position == 'under-text' -%}{{ countdown_html }}{%- endif -%}
+
+                        {%- if block.settings.button_1_label != blank or block.settings.button_2_label != blank -%}
+                          <div class="button-row">
+                            {% if block.settings.button_1_label != blank %}
+                              <a class="button-row__btn {% if block.settings.button_1_style != 'link' %}btn btn--{{ block.settings.button_1_style }}{% else %}small-feature-link{% endif %}" href="{{ block.settings.button_1_link }}">{{ block.settings.button_1_label | escape }}</a>
+                            {% endif %}
+                            {% if block.settings.button_2_label != blank %}
+                              <a class="button-row__btn {% if block.settings.button_2_style != 'link' %}btn btn--{{ block.settings.button_2_style }}{% else %}small-feature-link{% endif %}" href="{{ block.settings.button_2_link }}">{{ block.settings.button_2_label | escape }}</a>
+                            {% endif %}
+                          </div>
+                        {%- endif -%}
+
+                        {%- if block.settings.show_countdown and block.settings.countdown_position == 'bottom' -%}{{ countdown_html | replace: 'lightly-spaced-row', 'lightly-spaced-row-above' }}{%- endif -%}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if link.links != blank or small_promo_count > 0 -%}
+            <div class="container">
+              <ul class="navigation__tier-2{% if use_columns %} navigation__columns navigation__columns--count-{{ column_count }}{% if column_count == 5 %} navigation__columns--5-cols{% elsif column_count > 5 %} navigation__columns--over-5-cols{% endif %}{% if small_promo_count > 0 %} navigation__columns--with-promos navigation__columns--dynamic-image{% endif %}{% endif %}" data-menu-id="menu-{{ forloop.index }}">
+                {% if use_columns and link.levels == 1 %}
+                  <li class="navigation__item navigation__column">
+                    {% for child_link in link.links %}
+                      {%- liquid
+                        assign hover_image = null
+                        assign hover_alt = ''
+                        if child_link.object.featured_image != blank
+                          assign hover_image = child_link.object.featured_image
+                          assign hover_alt = child_link.object.featured_image.alt | default: child_link.title
+                        elsif child_link.object.image != blank
+                          assign hover_image = child_link.object.image
+                          assign hover_alt = child_link.object.image.alt | default: child_link.title
+                        endif
+                      -%}
+                      <a href="{{ child_link.url }}" 
+                         class="navigation__link{% if featured_links contains child_link.title %} featured-link{% endif %} navigation__hover-trigger"
+                         {% if hover_image %}
+                         data-hover-image="{{ hover_image | image_url: width: 400 }}"
+                         data-hover-alt="{{ hover_alt | escape }}"
+                         {% endif %}
+                         data-menu-target="menu-{{ forloop.index }}">
+                        {{- child_link.title | escape -}}
+                      </a>
+                    {% endfor %}
+                  </li>
+                {% else %}
+                  {% for child_link in link.links %}
+                    {%- liquid
+                      assign hover_image = null
+                      assign hover_alt = ''
+                      if child_link.object.featured_image != blank
+                        assign hover_image = child_link.object.featured_image
+                        assign hover_alt = child_link.object.featured_image.alt | default: child_link.title
+                      elsif child_link.object.image != blank
+                        assign hover_image = child_link.object.image
+                        assign hover_alt = child_link.object.image.alt | default: child_link.title
+                      endif
+                    -%}
+                    <li class="navigation__item{% if child_link.links != blank %} navigation__item--with-children{% endif %}{% if use_columns %} navigation__column{% endif %}{% if featured_links contains child_link.title %} featured-link{% endif %}">
+                      <a href="{{ child_link.url }}" 
+                         class="navigation__link{% if child_link.links != blank %} navigation__column-title{% endif %} navigation__hover-trigger" 
+                         {% if child_link.links != blank %}aria-haspopup="true" aria-expanded="false"{% endif %}
+                         {% if hover_image %}
+                         data-hover-image="{{ hover_image | image_url: width: 400 }}"
+                         data-hover-alt="{{ hover_alt | escape }}"
+                         {% endif %}
+                         data-menu-target="menu-{{ forloop.index }}">
+                        {{- child_link.title | escape -}}
+                      </a>
+                      {% if child_link.links != blank %}
+                        <a class="navigation__children-toggle" href="#" aria-label="{{ 'general.navigation.show_links' | t }}">{% render 'icon-toggle-menu', stroke_width: 1.3 %}</a>
+                      {% endif %}
+
+                      {% if child_link.links != blank %}
+                        <div class="navigation__tier-3-container navigation__child-tier">
+                          <ul class="navigation__tier-3">
+                            {% for child_child_link in child_link.links %}
+                            {%- liquid
+                              assign hover_image_3 = null
+                              assign hover_alt_3 = ''
+                              if child_child_link.object.featured_image != blank
+                                assign hover_image_3 = child_child_link.object.featured_image
+                                assign hover_alt_3 = child_child_link.object.featured_image.alt | default: child_child_link.title
+                              elsif child_child_link.object.image != blank
+                                assign hover_image_3 = child_child_link.object.image
+                                assign hover_alt_3 = child_child_link.object.image.alt | default: child_child_link.title
+                              endif
+                            -%}
+                            <li class="navigation__item{% if featured_links contains child_child_link.title %} featured-link{% endif %}">
+                              <a class="navigation__link navigation__hover-trigger" 
+                                 href="{{ child_child_link.url }}"
+                                 {% if hover_image_3 %}
+                                 data-hover-image="{{ hover_image_3 | image_url: width: 400 }}"
+                                 data-hover-alt="{{ hover_alt_3 | escape }}"
+                                 {% endif %}
+                                 data-menu-target="menu-{{ forloop.index }}">
+                                {{ child_child_link.title | escape }}
+                              </a>
+                            </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                {% endif %}
+
+                {% # theme-check-disable LiquidTag %}
+                {%- if small_promo_count > 0 -%}
+                  {% # theme-check-enable LiquidTag %}
+                  {%- if mobile == false -%}
+                    {%- for block in section.blocks -%}
+                      {%- assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip -%}
+                      {%- if dropdown_link_title_sanitised == link_title_sanitised and block.type == 'menu-promotion-small' -%}
+                        <li class="desktop-only navigation__column navigation__column--promotion navigation__column--dynamic" {{ block.shopify_attributes }}>
+                          <div class="menu-promotion" data-promotion-id="menu-{{ forloop.index }}"
+                               {% if setting_image %}
+                               data-setting-image="{{ setting_image | image_url: width: 800 }}"
+                               data-setting-alt="{{ setting_alt | escape }}"
+                               data-setting-title="{{ setting_title | escape }}"
+                               {% endif %}>
+                            {%- if block.settings.link_url != blank -%}
+                              <a class="menu-promotion__link" href="{{ block.settings.link_url }}">
+                            {%- endif -%}
+                            <div class="menu-promotion__image menu-promotion__image--dynamic">
+                              {%- if setting_image -%}
+                               <img class="menu-promotion__img menu-promotion__img--default"
+                                  src="{{ setting_image | image_url: width: 800 }}"
+                                  alt="{{ setting_alt | escape }}"
+                                  loading="lazy">
+                              {%- elsif default_image -%}
+                               <img class="menu-promotion__img menu-promotion__img--default"
+                                  src="{{ default_image | image_url: width: 800 }}"
+                                  alt="{{ default_alt | escape }}"
+                                  loading="lazy">
+                              {%- else -%}
+                                {%- render 'image' with block.settings.image, size_cols_desktop: 4, loading: 'manual', class: 'menu-promotion__img menu-promotion__img--fallback active' -%}
+                              {%- endif -%}
+                              <div class="menu-promotion__hover-images" style="display: none;"></div>
+                            </div>
+                            {%- if block.settings.title != blank -%}
+                              <div class="menu-promotion__text">{{ block.settings.title | escape }}</div>
+                            {%- endif -%}
+                            {%- if block.settings.link_url != blank -%}
+                              </a>
+                            {%- endif -%}
+                          </div>
+                        </li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    <li class="navigation__column navigation__column--promotion{% if section.settings.enable_mobile_promo_carousel and link.links.size > 0 %} navigation__column--promotion-carousel{% endif %}">
+                      {%- for block in section.blocks -%}
+                        {%- assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip -%}
+                        {%- if dropdown_link_title_sanitised == link_title_sanitised and block.type == 'menu-promotion-small' -%}
+                          <div class="menu-promotion">
+                            {%- if block.settings.link_url != blank -%}
+                              <a class="menu-promotion__link" href="{{ block.settings.link_url }}">
+                            {%- endif -%}
+                            <div class="menu-promotion__image">
+                              {%- render 'image' with block.settings.image, size_cols_desktop: 4, loading: 'manual' -%}
+                            </div>
+                            {%- if block.settings.title != blank -%}
+                              <div class="menu-promotion__text">{{ block.settings.title | escape }}</div>
+                            {%- endif -%}
+                            {%- if block.settings.link_url != blank -%}
+                              </a>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </li>
+                  {%- endif -%}
+                {%- endif -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+
+<style>
+.menu-promotion__image--dynamic {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px; 
+  background: #f6f6f6; 
+  aspect-ratio: 3 / 4; 
+}
+
+.menu-promotion__image--dynamic .menu-promotion__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  opacity: 0;
+  transition: opacity .25s ease;
+  will-change: opacity;
+}
+
+.menu-promotion__image--dynamic .menu-promotion__img.is-active {
+  opacity: 1;
+}
+
+.navigation__tier-2 .navigation__column--promotion {
+  pointer-events: none;
+}
+</style>

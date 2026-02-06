@@ -1,0 +1,1260 @@
+{% style %}
+  .logo img {
+    width: {{ section.settings.logo_img_width_int }}px;
+  }
+  .logo-area__middle--logo-image {
+    max-width: {{ section.settings.logo_img_width_int }}px;
+  }
+  @media (max-width: 767.98px) {
+    .logo img {
+      width: {{ section.settings.mobile_logo_img_width_int }}px;
+    }
+  }
+  {%- if section.settings.enable_sticky -%}
+  .section-header {
+    position: -webkit-sticky;
+    position: sticky;
+  }
+  {%- endif -%}
+  {%- if section.settings.enable_transparent and template.name == 'index' -%}
+    .section-header {
+      margin-bottom: calc(var(--theme-header-height) * -1);
+      --transparent-header-text-color: {{ section.settings.transparent_color }};
+    }
+    .section-store-messages { 
+      display: none;
+    }
+    #content .shopify-section:first-child .text-overlay {
+      padding-top: var(--theme-header-height);
+    }
+  {%- endif -%}
+{% endstyle %}
+
+{%- if template == 'gift_card' -%}
+
+{% comment %} Gift card template logo {% endcomment %}
+<div id="shoplogo">
+  <meta itemprop="url" content="{{ shop.url }}">
+  <meta itemprop="name" content="{{ shop.name }}">
+  {%- if section.settings.logo != blank -%}
+    <h1 class="logo" itemscope itemtype="http://schema.org/Organization">
+      {%- assign logo_width_x2 = section.settings.logo_img_width_int | times: 2 -%}
+      <img src="{{ section.settings.logo | image_url: width: logo_width_x2 }}" alt="{{ section.settings.logo.alt | escape }}" itemprop="logo" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}" loading="eager" />
+    </h1>
+  {%- else -%}
+    <h1 class="logotext">{{ shop.name }}</h1>
+  {%- endif -%}
+</div>
+
+{%- else -%}
+
+{%- liquid
+  assign featured_links = section.settings.nav_featured_link | split: ', '
+
+  for block in section.blocks
+    if block.type == 'menu-promotion-large' and block.settings.show_countdown
+      assign has_countdown = true
+    endif
+  endfor
+-%}
+{%- if has_countdown -%}
+  <script src="{{ 'countdown-timer.js' | asset_url }}" defer></script>
+{%- endif -%}
+<page-header data-section-id="{{ section.id }}" {%- render 'animation-attrs', attrs: 'data-cc-animate' -%}>
+  <div id="pageheader" class="pageheader pageheader--layout-{{ section.settings.menu_layout }}{% if section.settings.enable_transparent and template.name == 'index' %} pageheader--transparent-permitted pageheader--transparent{% endif %}{% if section.settings.enable_sticky %} pageheader--sticky{% endif %}">
+    <div class="logo-area container container--no-max">
+      <div class="logo-area__left">
+        <div class="logo-area__left__inner">
+          <button class="mobile-nav-toggle" aria-label="{{ 'general.navigation.menu' | t }}" aria-controls="main-nav">
+            {%- render 'icon-menu' -%}
+          </button>
+          {% comment %} {% if section.settings.enable_search %}
+            <a class="show-search-link" href="{{ routes.search_url }}" aria-label="{{ 'sections.header.search' | t }}">
+              <span class="show-search-link__icon">
+                {%- render 'icon-search' -%}
+              </span>
+              <span class="show-search-link__text{% if section.settings.icon_strategy == 'icons_only' %} visually-hidden{% endif %}">
+                {{- 'sections.header.search' | t -}}
+              </span>
+            </a>
+          {% endif %} {% endcomment %}
+          {% if section.settings.menu_layout contains 'inline' %}
+            <div id="proxy-nav" class="navigation navigation--left" role="navigation" aria-label="{{ 'accessibility.main_navigation' | t }}">
+              <div class="navigation__tier-1-container">
+                <ul class="navigation__tier-1">
+                  {% for link in linklists[section.settings.menu_linklist].links %}
+                    {%- liquid
+                      assign has_dropdown = false
+                      if link.links != blank
+                        assign has_dropdown = true
+                      endif
+                      assign use_columns = false
+                      if link.levels >= 2
+                        assign use_columns = true
+                      else
+                        assign link_title_sanitised = link.title | downcase | strip
+                        for block in section.blocks
+                          assign dropdown_link_title_sanitised = block.settings.dropdown_link_title | downcase | strip
+                          if dropdown_link_title_sanitised == link_title_sanitised
+                            assign use_columns = true
+                            assign has_dropdown = true
+                          endif
+                        endfor
+                      endif
+                    -%}
+                    <li class="navigation__item{% if has_dropdown %} navigation__item--with-children {% if use_columns %}navigation__item--with-mega-menu{% else %}navigation__item--with-small-menu{% endif %}{% endif %}{% if featured_links contains link.title %} featured-link{% endif %}{% if link.active %} navigation__item--active{% endif %}">
+                      <a href="{{ link.url }}" class="navigation__link" {% if has_dropdown %}aria-haspopup="true" aria-expanded="false" aria-controls="NavigationTier2-{{ forloop.index }}"{% endif %}>
+                        {{- link.title | escape -}} {% if has_dropdown %} <svg xmlns="http://www.w3.org/2000/svg" width="11" height="9" viewBox="0 0 11 9" fill="none">
+      <path d="M9 2.5 5.427 6.073a.25.25 0 0 1-.354 0L1.5 2.5" stroke="#1E2426" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><defs><clipPath id="a"><path fill="#fff" d="M.5 0h10v9H.5z"></path></clipPath></defs>
+    </svg> {%endif %}
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="logo-area__middle logo-area__middle--logo-{% if section.settings.logo != blank %}image{% else %}text{% endif %}">
+        <div class="logo-area__middle__inner">
+          <div class="logo">
+            {%- if request.page_type == 'index' and section.settings.logo_h1 -%}
+              <h1 class="logo__h1">
+            {%- endif -%}
+
+            <a class="logo__link" href="{{ routes.root_url }}" title="{{ shop.name }}">
+              {%- if section.settings.logo != blank -%}
+                {%- assign logo_width_x2 = section.settings.logo_img_width_int | times: 2 -%}
+                <img class="logo__image" src="{{ section.settings.logo | image_url: width: logo_width_x2 }}" alt="{{ section.settings.logo.alt | default: shop.name | escape }}" itemprop="logo" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}" loading="eager" />
+
+                {%- if section.settings.enable_transparent and template.name == 'index' and section.settings.transparent_logo != blank -%}
+                  <img class="logo__image-transparent" src="{{ section.settings.transparent_logo | image_url: width: logo_width_x2 }}" alt="{{ section.settings.transparent_logo.alt | escape }}" width="{{ section.settings.transparent_logo.width }}" height="{{ section.settings.transparent_logo.height }}" aria-hidden="true" loading="eager" />
+                {%- endif -%}
+
+              {%- else -%}
+                <span class="logotext">{{ shop.name }}</span>
+              {%- endif -%}
+            </a>
+
+            {%- if request.page_type == 'index' and section.settings.logo_h1 -%}
+              </h1>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <div class="logo-area__right">
+        <div class="logo-area__right__inner">
+          {% if section.settings.enable_search %}
+            <a class="show-search-link search-dt" href="{{ routes.search_url }}">
+              <span class="show-search-link__text {% if section.settings.icon_strategy == 'icons_only' %}visually-hidden{% else %}visually-hidden-mobile{% endif %}">
+                {{- 'sections.header.search' | t -}}
+              </span>
+              <span class="show-search-link__icon">
+                  <div class="field">
+                    <button class="search__button field__button" aria-label="Search">                    
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="m17.5 17.5-3.625-3.625m1.958-4.708a6.667 6.667 0 1 1-13.333 0 6.667 6.667 0 0 1 13.333 0" stroke="#1E2426" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                    </button>
+                    <input class="search__input tw-bg-transparent tw-border-none tw-font-[RoobertPRO] tw-font-medium tw-text-[16px] tw-leading-[115%] tw-tracking-[-0.5px] tw-min-w-[90%] tw-py-0 tw-px-[12px] snize-input-style" id="Search-In-Modal" type="search" name="q" value="" placeholder="Search" role="combobox" aria-expanded="false" aria-owns="predictive-search-results-list" aria-controls="predictive-search-results-list" aria-haspopup="listbox" aria-autocomplete="list" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <input type="hidden" name="options[prefix]" value="last">
+                  </div>
+
+                  
+              </span>
+            </a>
+          {% endif %}
+            {% if section.settings.enable_search %}
+            <a class="show-search-link search-mobile" href="{{ routes.search_url }}" aria-label="{{ 'sections.header.search' | t }}">
+              <span class="show-search-link__icon">
+                {%- render 'icon-search' -%}
+              </span>
+              <span class="show-search-link__text{% if section.settings.icon_strategy == 'icons_only' %} visually-hidden{% endif %}">
+                {{- 'sections.header.search' | t -}}
+              </span>
+            </a>
+          {% endif %}
+          {% if shop.customer_accounts_enabled %}
+            {% if customer %}
+              <a class="header-account-link" href="{{ routes.account_url }}" aria-label="{{ 'sections.header.account' | t | escape }}">
+                <span class="header-account-link__text {% if section.settings.icon_strategy == 'icons_only' %}visually-hidden{% else %}visually-hidden-mobile{% endif %}">{{ 'sections.header.account' | t }}</span>
+                <span class="header-account-link__icon{% if section.settings.icon_strategy == 'icons_cart_search' %} mobile-only{% endif %}">{% render 'icon-user' %}</span>
+              </a>
+            {% else %}
+              <a class="header-account-link" href="{{ routes.account_login_url }}" aria-label="{{ 'sections.header.account' | t | escape }}">
+                <span class="header-account-link__text {% if section.settings.icon_strategy == 'icons_only' %}visually-hidden{% else %}visually-hidden-mobile{% endif %}">{{ 'sections.header.account' | t }}</span>
+                <span class="header-account-link__icon{% if section.settings.icon_strategy == 'icons_cart_search' %} mobile-only{% endif %}">{% render 'icon-user' %}</span>
+              </a>
+            {% endif %}
+          {% endif %}
+          
+          {%- liquid
+            assign cart_hash = ''
+            for item in cart.items
+              assign cart_hash = cart_hash | append: ',' | append: item.key | append: '|' | append: item.quantity
+            endfor
+            assign cart_hash = cart_hash | remove_first: ',' | sha256
+          -%}
+                    <a href="/apps/wishlist" class="show-wishlist-link header__icon h-wishlist-icon wishlist-page-widget" >
+            <span class="wishlist-link__icon">
+                {% comment %} <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" overflow="unset" class="icon"><path d="M12.4869 22C12.2364 21.9968 11.9918 21.9232 11.7804 21.7875C8.18822 19.57 5.48518 17.3766 3.2783 14.8705C2.01853 13.5287 1.04215 11.942 0.408559 10.207C-0.730606 6.84675 0.5832 2.9211 3.46882 1.07256C4.78425 0.221399 6.35422 -0.134962 7.90363 0.0659208C9.45304 0.266804 10.8831 1.01212 11.9431 2.17126C12.1376 2.37977 12.3162 2.60031 12.4869 2.81685C12.7194 2.51694 12.97 2.2317 13.2371 1.96275C13.8816 1.32075 14.6473 0.816306 15.4888 0.479444C16.3303 0.142583 17.2302 -0.0198119 18.1351 0.00192686C19.0214 0.0266866 19.8936 0.23235 20.6992 0.606539C21.5048 0.980728 22.2271 1.51571 22.8227 2.17928C25.0693 4.63732 25.6012 7.62065 24.3072 10.8045C23.6255 12.404 22.6611 13.8647 21.4613 15.1151C19.3548 17.3836 16.9713 19.3724 14.3683 21.0336C14.019 21.2662 13.6578 21.4907 13.3006 21.7113L13.1934 21.7795C12.9825 21.9174 12.738 21.9937 12.4869 22Z" stroke="currentColor"></path></svg><span class="wishlist-h-count wishlist-total-count" data-total="0">0</span> {% endcomment %}
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="m7.467 16.022.465-.59zM10 4.846l-.54.52a.75.75 0 0 0 1.08 0zm2.532 11.176.465.589zm-5.064 0 .465-.59c-1.27-1-2.638-1.963-3.724-3.186-1.06-1.194-1.792-2.577-1.792-4.37h-1.5c0 2.261.943 3.984 2.17 5.366 1.202 1.353 2.736 2.437 3.917 3.369zM1.666 7.877h.75c0-1.746.986-3.203 2.322-3.814 1.29-.589 3.038-.445 4.721 1.304l.54-.52.54-.52C8.474 2.178 6.056 1.811 4.116 2.698c-1.894.866-3.2 2.872-3.2 5.179zm5.801 8.145-.464.589c.426.335.89.7 1.364.976.473.276 1.025.509 1.632.509v-1.5c-.226 0-.507-.089-.875-.304s-.753-.513-1.192-.86zm5.064 0 .465.589c1.181-.932 2.714-2.016 3.916-3.369 1.228-1.382 2.17-3.105 2.17-5.365h-1.5c0 1.792-.731 3.175-1.791 4.369-1.086 1.223-2.454 2.185-3.724 3.187zm5.802-8.145h.75c0-2.307-1.306-4.313-3.199-5.178-1.94-.887-4.358-.52-6.425 1.627l.54.52.54.52c1.684-1.748 3.433-1.892 4.721-1.303 1.336.61 2.323 2.068 2.323 3.814zm-5.802 8.145-.464-.59c-.44.347-.824.645-1.192.86s-.65.304-.876.304v1.5c.607 0 1.16-.233 1.633-.509s.938-.64 1.364-.976z" fill="#1E2426"></path>
+    </svg>
+              </span>
+          </a>
+          <a href="{{ routes.cart_url }}" class="cart-link" data-hash="{{ cart_hash }}">
+            <span class="cart-link__label {% if section.settings.icon_strategy == 'icons_only' %}visually-hidden{% else %}visually-hidden-mobile{% endif %}">
+              {{- 'sections.header.cart' | t | escape -}}
+            </span>
+            <span class="cart-link__icon">
+              {%- liquid
+                if section.settings.cart_icon == 'basket'
+                  render 'icon-basket'
+                elsif section.settings.cart_icon == 'bag'
+                  render 'icon-bag'
+                else
+                  render 'icon-cart'
+                endif
+              -%}
+              <span class="cart-link__count">
+                {%- if cart.item_count > 0 -%}
+                  {{- cart.item_count -}}
+                {%- endif -%}
+              </span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {%- if section.settings.enable_search -%}
+      {%- liquid
+        assign show_search_recommendations = false
+        if section.settings.search_recommendations_title != blank or section.settings.search_recommendations_menu != blank
+          assign show_search_recommendations = true
+        endif
+      -%}
+      <script src="{{ 'main-search.js' | asset_url }}" defer></script>
+      <main-search class="main-search {% if show_search_recommendations %}main-search--with-suggestions{% endif %}"
+          data-quick-search="{{ settings.enable_quick_header_search }}"
+          data-quick-search-meta="{{ settings.quick_search_search_meta }}">
+      <div
+          class="snize-ac-results snize-new-design"
+          id="snize-instant-search-results"
+          role="listbox"
+          aria-label="Instant Search Results"
+          style="position: fixed;"
+      >
+          <div class="snize-dropdown-arrow" style="left: 978px">
+              <div class="snize-arrow-outer"></div>
+              <div class="snize-arrow-inner snize-arrow-inner-label"></div>
+          </div>        
+        <div class="snize-ac-results-content">
+          <div class="snize-ac-results-content-inner">
+            <div class="logo">
+                <h1 class="logo__h1">
+                    <a class="logo__link" href="/" title="BOTA Official"
+                        >
+                        <img src="{{ section.settings.logo | image_url: width: logo_width_x2 }}" alt="{{ section.settings.logo.alt | escape }}" itemprop="logo" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}"  class="logo__image" loading="eager" />
+
+                  </a>
+                </h1>
+            </div> 
+            <form class="main-search__form" action="{{ routes.search_url }}" method="get" autocomplete="off">           
+              <div class="main-search__input-container">
+                <input id="header-search" class="main-search__input" type="text" name="q" autocomplete="off"
+                      placeholder="{{ 'general.search.placeholder' | t | escape }}"
+                      aria-label="{{ 'general.search.title' | t | escape }}" />
+                <button class="main-search__button" type="submit" aria-label="{{ 'general.search.submit' | t }}">
+                  {% render 'icon-search' %}
+                </button>
+                <span class="header__icon close header__icon--search main-search__close">
+                  <svg width="22" height="22" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M5.89 6.644a.934.934 0 0 0 0 1.321l4.79 4.79-4.79 4.79a.934.934 0 1 0 1.321 1.32l4.79-4.789 4.79 4.79a.934.934 0 1 0 1.32-1.322l-4.79-4.79 4.79-4.789a.934.934 0 1 0-1.32-1.32L12 11.433l-4.79-4.79a.934.934 0 0 0-1.321 0" fill="#000"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 .533h24v24H0z"/></clipPath></defs></svg>
+                </span>
+                
+              </div>
+            </form>
+            <button class="main-search__close hidden" aria-label="{{ 'general.search.close' | t | escape }}">Close</button>
+          </div>
+
+          <div class="snize-ac-results-columns">
+            {% if settings.show_search_suggestions %}
+              <div class="snize-ac-results-column">
+                <script src="{{ 'search-suggestions-cs.js' | asset_url }}" defer></script>
+                <search-suggestions for="#header-search">
+                  <div class="search-suggestions">
+                    <span class="search-suggestions__heading" role="heading" aria-level="2">Top suggestions:</span>
+                    <ul class="search-suggestions__results-list">
+                      <li class="search-suggestions__list-item">
+                        <a class="search-suggestions__item" href="/search?q=new+arrival">new arrival</a>
+                      </li>
+                      <li class="search-suggestions__list-item">
+                        <a class="search-suggestions__item" href="/search?q=long+sleeves">long sleeves</a>
+                      </li>
+                      <li class="search-suggestions__list-item">
+                        <a class="search-suggestions__item" href="/search?q=hats">hats</a>
+                      </li>
+                      <li class="search-suggestions__list-item">
+                        <a class="search-suggestions__item" href="/search?q=bestsellers">bestsellers</a>
+                      </li>
+                    </ul>
+                  </div>
+                </search-suggestions>
+              </div>
+            {% endif %}
+
+            <div class="snize-ac-results-column">
+              <p class="main-search__results-title">Products</p>
+              <div class="main-search__results">
+                <div class="" style="text-align: left;">Start typing for search results</div>
+              </div>
+            </div>
+          </div>
+
+          {% if show_search_recommendations %}
+            <div class="main-search__suggestions">
+              {% if section.settings.search_recommendations_title != blank %}
+                <div class="h4 heading-font">{{ section.settings.search_recommendations_title }}</div>
+              {% endif %}
+              {% if section.settings.search_recommendations_menu != blank %}
+                {%- liquid
+                  assign suggestions_menu = linklists[section.settings.search_recommendations_menu]
+
+                  if settings.coll_grid_image_shape == 'portrait-23'
+                    assign collection_aspect_ratio = 0.67
+                  elsif settings.coll_grid_image_shape == 'portrait-45'
+                    assign collection_aspect_ratio = 0.8
+                  elsif settings.coll_grid_image_shape == 'square'
+                    assign collection_aspect_ratio = 1.0
+                  elsif settings.coll_grid_image_shape == 'landscape-54'
+                    assign collection_aspect_ratio = 1.25
+                  elsif settings.coll_grid_image_shape == 'landscape-32'
+                    assign collection_aspect_ratio = 1.50
+                  elsif settings.coll_grid_image_shape == 'tallest'
+                    assign collection_aspect_ratio = 999
+                    for link in suggestions_menu.links
+                      for child_link in link.links
+                        if child_link.type == 'collection_link'
+                          if child_link.object.featured_image.aspect_ratio < collection_aspect_ratio
+                            assign collection_aspect_ratio = child_link.object.featured_image.aspect_ratio
+                          endif
+                        endif
+                      endfor
+
+                      if link.type == 'collection_link'
+                        if link.object.featured_image.aspect_ratio < collection_aspect_ratio
+                          assign collection_aspect_ratio = link.object.featured_image.aspect_ratio
+                        endif
+                      endif
+                    endfor
+                  else
+                    assign collection_aspect_ratio = 0
+                    for link in suggestions_menu.links
+                      for child_link in link.links
+                        if child_link.type == 'collection_link' and child_link.object.featured_image.aspect_ratio > collection_aspect_ratio
+                          assign collection_aspect_ratio = child_link.object.featured_image.aspect_ratio
+                        endif
+                      endfor
+
+                      if link.type == 'collection_link' and link.object.featured_image.aspect_ratio > collection_aspect_ratio
+                        assign collection_aspect_ratio = link.object.featured_image.aspect_ratio
+                      endif
+                    endfor
+                  endif
+
+                  if settings.prod_thumb_shape == 'portrait-23'
+                    assign product_aspect_ratio = 0.67
+                  elsif settings.prod_thumb_shape == 'portrait-45'
+                    assign product_aspect_ratio = 0.8
+                  elsif settings.prod_thumb_shape == 'square'
+                    assign product_aspect_ratio = 1.0
+                  elsif settings.prod_thumb_shape == 'landscape-54'
+                    assign product_aspect_ratio = 1.25
+                  elsif settings.prod_thumb_shape == 'landscape-32'
+                    assign product_aspect_ratio = 1.50
+                  elsif settings.prod_thumb_shape == 'tallest'
+                    assign product_aspect_ratio = 99
+                    for link in suggestions_menu.links
+                      for child_link in link.links
+                        if child_link.type == 'product_link' and child_link.object.featured_media.preview_image.aspect_ratio < product_aspect_ratio
+                          assign product_aspect_ratio = child_link.object.featured_media.preview_image.aspect_ratio
+                        endif
+                      endfor
+                      if link.type == 'product_link' and link.object.featured_media.preview_image.aspect_ratio < product_aspect_ratio
+                        assign product_aspect_ratio = link.object.featured_media.preview_image.aspect_ratio
+                      endif
+                    endfor
+                  else
+                    assign product_aspect_ratio = 0
+                    for link in suggestions_menu.links
+                      for child_link in link.links
+                        if child_link.type == 'product_link' and child_link.object.featured_media.preview_image.aspect_ratio > product_aspect_ratio
+                          assign product_aspect_ratio = child_link.object.featured_media.preview_image.aspect_ratio
+                        endif
+                      endfor
+                      if link.type == 'product_link' and link.object.featured_media.preview_image.aspect_ratio > product_aspect_ratio
+                        assign product_aspect_ratio = link.object.featured_media.preview_image.aspect_ratio
+                      endif
+                    endfor
+                  endif
+                -%}
+                <div class="search-recommendations search-recommendations--collections-per-row-{{ settings.coll_thumb_mob_per_row }}">
+                  <div class="search-recommendations__item-row">
+                    {% for link in suggestions_menu.links %}
+                      {% if link.links != blank %}
+                        <div class="search-recommendations__item search-recommendations__item--with-row">
+                          <div class="search-recommendations__heading h5 heading-font"><a href="{{ link.url }}">{{ link.title | escape }}</a></div>
+                          <div class="search-recommendations__item-row">
+                            {% for child_link in link.links %}
+                              <div class="search-recommendations__item search-recommendations__item--type-{{ child_link.type }}" data-type="">
+                                {% if child_link.type == 'collection_link' %}
+                                  {% render 'collection-block', collection: child_link.object, custom_aspect_ratio: collection_aspect_ratio, manual_loading: true %}
+                                {% elsif child_link.type == 'product_link' %}
+                                  {% render 'product-block', product: child_link.object, custom_aspect_ratio: product_aspect_ratio, manual_loading: true %}
+                                {% else %}
+                                  <a class="search-recommendations__link" href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                                {% endif %}
+                              </div>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      {% else %}
+                        <div class="search-recommendations__item search-recommendations__item--type-{{ link.type }}">
+                          {% if link.type == 'collection_link' %}
+                            {% render 'collection-block', collection: link.object, custom_aspect_ratio: collection_aspect_ratio, manual_loading: true %}
+                          {% elsif link.type == 'product_link' %}
+                            {% render 'product-block', product: link.object, custom_aspect_ratio: product_aspect_ratio, manual_loading: true %}
+                          {% else %}
+                            <a class="search-recommendations__link" href="{{ link.url }}">{{ link.title | escape }}</a>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      </main-search>
+    {%- endif -%}
+  </div>
+
+  <main-navigation id="main-nav" class="desktop-only" data-proxy-nav="proxy-nav">
+    <div class="navigation navigation--main" role="navigation" aria-label="{{ 'accessibility.main_navigation' | t }}">
+      <div class="navigation__tier-1-container">
+        {% render 'main-nav-links', link_list: section.settings.menu_linklist, mobile: false, featured_links: featured_links %}
+      </div>
+    </div>
+
+    {%- assign mobile_linklist = section.settings.menu_linklist_mobile | default: section.settings.menu_linklist -%}
+    <script class="mobile-navigation-drawer-template" type="text/template">
+      <div class="mobile-navigation-drawer" data-mobile-expand-with-entire-link="{{ section.settings.mobile_expand_with_entire_link }}">
+        <div class="navigation navigation--main" role="navigation" aria-label="{{ 'accessibility.main_navigation' | t }}">
+          <div class="navigation__tier-1-container">
+            <div class="navigation__mobile-header">
+              <a href="#" class="mobile-nav-back has-ltr-icon" aria-label="{{ 'general.navigation.back' | t }}">{% render 'icon-chevron-left', stroke_width: 1.3 %}</a>
+              <span class="mobile-nav-title"></span>
+              <a href="#" class="mobile-nav-toggle"  aria-label="{{ 'general.navigation.close' | t }}">{% render 'icon-close', stroke_width: 1.3 %}</a>
+            </div>
+            {% render 'main-nav-links', link_list: mobile_linklist, mobile: true, featured_links: featured_links %}
+            {% if section.settings.enable_nav_mob_products %}
+              <div class="navigation__mobile-products">
+                <div class="navigation__mobile-products-title">{{ section.settings.nav_mob_products_title | escape }}</div>
+                <div class="product-grid product-grid--scrollarea">
+                  {%- liquid
+                    assign product_limit = 10
+                    if settings.prod_thumb_shape == 'portrait-23'
+                      assign chosen_aspect_ratio = 0.67
+                    elsif settings.prod_thumb_shape == 'portrait-45'
+                      assign chosen_aspect_ratio = 0.8
+                    elsif settings.prod_thumb_shape == 'square'
+                      assign chosen_aspect_ratio = 1.0
+                    elsif settings.prod_thumb_shape == 'landscape-54'
+                      assign chosen_aspect_ratio = 1.25
+                    elsif settings.prod_thumb_shape == 'landscape-32'
+                      assign chosen_aspect_ratio = 1.50
+                    elsif settings.prod_thumb_shape == 'tallest'
+                      assign chosen_aspect_ratio = 99
+                      for product in collections[section.settings.nav_mob_products_collection].products limit: product_limit
+                        if product.featured_media.preview_image.aspect_ratio < chosen_aspect_ratio
+                          assign chosen_aspect_ratio = product.featured_media.preview_image.aspect_ratio
+                        endif
+                      endfor
+                    else
+                      assign chosen_aspect_ratio = 0
+                      for product in collections[section.settings.nav_mob_products_collection].products limit: product_limit
+                        if product.featured_media.preview_image.aspect_ratio > chosen_aspect_ratio
+                          assign chosen_aspect_ratio = product.featured_media.preview_image.aspect_ratio
+                        endif
+                      endfor
+                    endif
+                  -%}
+                  {% for product in collections[section.settings.nav_mob_products_collection].products limit: product_limit %}
+                    {% render 'product-block', product: product, custom_aspect_ratio: chosen_aspect_ratio, no_swiping: true, no_quick_buy_markup: true, manual_loading: true %}
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="mobile-navigation-drawer__footer"></div>
+      </div>
+    </script>
+  </main-navigation>
+
+  <a href="#" class="header-shade mobile-nav-toggle" aria-label="{{ 'general.navigation.close' | t }}"></a>
+</page-header>
+
+<script>
+  theme.inlineNavigationCheck();
+  setTimeout(theme.setInitialHeaderHeightProperty, 0);
+</script>
+
+{%- endif -%}
+
+{% render 'structured-data-header' %}
+<style>
+  input#Search-In-Moda::placeholder{
+  font-size:15px;
+}
+.show-search-link__icon .field {
+    background-color: rgb(244 245 247);
+    border-radius: 50px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    max-width: 160px;
+    gap:10px;
+}
+input#Search-In-Modal {
+    border: none;
+    background: transparent;
+    padding-left: 5px;
+    min-height: 20px;
+    font-size: 16px;
+    line-height: 17px;
+    width: 100%;
+}
+.search__button svg path {
+    stroke: #1e242699;
+}
+input#Search-In-Modal::placeholder{
+    color: #1e242699;
+    font-size: 16px;
+    line-height: 17px;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (!window.matchMedia('(min-width: 992px)').matches) return;
+
+  document.querySelectorAll('.navigation__tier-2-container').forEach(function (tier2) {
+    let promotion = tier2.querySelector('[data-promotion-id]');
+    if (!promotion) return;
+    
+    let imageWrap = promotion.querySelector('.menu-promotion__image--dynamic');
+    if (!imageWrap) return;
+
+    // Lấy ảnh từ setting (ưu tiên cao nhất)
+    const settingImageSrc = promotion.getAttribute('data-setting-image') || '';
+    const settingImageAlt = promotion.getAttribute('data-setting-alt') || '';
+    const settingImageTitle = promotion.getAttribute('data-setting-title') || '';
+
+    let front = imageWrap.querySelector('img.menu-promotion__img.is-active')
+            || imageWrap.querySelector('img.menu-promotion__img');
+    if (!front) {
+      front = document.createElement('img');
+      front.className = 'menu-promotion__img';
+      front.alt = '';
+      imageWrap.appendChild(front);
+    }
+
+    let back = Array.from(imageWrap.querySelectorAll('img.menu-promotion__img')).find(i => i !== front);
+    if (!back) {
+      back = document.createElement('img');
+      back.className = 'menu-promotion__img';
+      back.alt = '';
+      imageWrap.appendChild(back);
+    }
+
+    front.classList.add('is-active');
+    back.classList.remove('is-active');
+
+    let caption = promotion.querySelector('.menu-promotion__caption');
+    if (!caption) {
+      caption = document.createElement('div');
+      caption.className = 'menu-promotion__caption';
+      imageWrap.insertAdjacentElement('afterend', caption);
+    }
+    
+    function setCaption(text) {
+      const t = (text || '').trim();
+      caption.textContent = t;
+      caption.style.display = t ? '' : 'none';
+    }
+
+    let rafId = null, pendingSrc = null, pendingAlt = null, pendingLabel = null;
+
+    function setBlank() {
+      front.removeAttribute('src');
+      back.removeAttribute('src');
+      front.classList.remove('is-active');
+      back.classList.remove('is-active');
+      imageWrap.style.background = '#fff';
+      imageWrap.style.minHeight = imageWrap.style.minHeight || '220px';
+      setCaption('');
+    }
+
+    function preload(src, cb) {
+      if (!src) return cb(false, src);
+      const img = new Image();
+      img.onload = function () { cb(true, src); };
+      img.onerror = function () { cb(false, src); };
+      img.src = src;
+    }
+
+    function getLabelFromLink(a) {
+      return (
+        a.getAttribute('data-hover-title') ||
+        a.getAttribute('data-collection-title') ||
+        a.getAttribute('aria-label') ||
+        (a.textContent || '').trim() ||
+        ''
+      );
+    }
+
+    function crossfadeTo(src, alt, label) {
+      if (!src) { setBlank(); return; }
+      if (front.getAttribute('src') === src) { 
+        setCaption(label || alt || ''); 
+        return; 
+      }
+
+      preload(src, function (ok) {
+        if (!ok) { setBlank(); return; }
+
+        imageWrap.style.background = 'transparent';
+        back.src = src;
+        back.alt = alt || '';
+
+        back.classList.add('is-active');
+        front.classList.remove('is-active');
+
+        setCaption(label || alt || '');
+
+        const tmp = front;
+        front = back;
+        back = tmp;
+      });
+    }
+
+    function scheduleSwap(src, alt, label) {
+      pendingSrc = src || '';
+      pendingAlt = alt || '';
+      pendingLabel = label || '';
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        crossfadeTo(pendingSrc, pendingAlt, pendingLabel);
+        pendingSrc = pendingAlt = pendingLabel = null;
+      });
+    }
+
+    // Sử dụng ảnh từ setting làm mặc định
+    (function setDefaultImage() {
+      if (settingImageSrc) {
+        // Ưu tiên ảnh từ setting
+        scheduleSwap(settingImageSrc, settingImageAlt, settingImageTitle);
+      } else {
+        // Fallback: lấy ảnh từ link đầu tiên
+        const first = tier2.querySelector('.navigation__tier-2 .navigation__hover-trigger[data-hover-image]');
+        if (first) {
+          const src   = first.getAttribute('data-hover-image') || '';
+          const alt   = first.getAttribute('data-hover-alt') || '';
+          const label = getLabelFromLink(first) || alt || '';
+          scheduleSwap(src, alt, label);
+        } else {
+          setBlank();
+        }
+      }
+    })();
+
+    function onEnter(e) {
+      const a = e.target.closest('.navigation__hover-trigger');
+      if (!a || !tier2.contains(a)) return;
+      const src   = a.getAttribute('data-hover-image') || '';
+      const alt   = a.getAttribute('data-hover-alt') || '';
+      const label = getLabelFromLink(a) || alt || '';
+      scheduleSwap(src, alt, label);
+    }
+    
+    tier2.addEventListener('mouseenter', onEnter, true);
+    tier2.addEventListener('focusin', onEnter);
+
+    // Khi rời khỏi mega menu, quay về ảnh từ setting
+    tier2.addEventListener('mouseleave', function () {
+      if (settingImageSrc) {
+        // Quay về ảnh từ setting
+        scheduleSwap(settingImageSrc, settingImageAlt, settingImageTitle);
+      } else {
+        // Fallback: quay về ảnh từ link đầu tiên
+        const first = tier2.querySelector('.navigation__tier-2 .navigation__hover-trigger[data-hover-image]');
+        if (first) {
+          scheduleSwap(
+            first.getAttribute('data-hover-image') || '',
+            first.getAttribute('data-hover-alt') || '',
+            getLabelFromLink(first) || first.getAttribute('data-hover-alt') || ''
+          );
+        } else {
+          setBlank();
+        }
+      }
+    });
+  });
+});
+</script>
+
+<style>
+.menu-promotion__image--dynamic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.menu-promotion__img {
+  display: none;
+  width: 100%;
+  height: auto;
+  transition: opacity .2s ease;
+}
+.menu-promotion__img.is-active { display: block; }
+.menu-promotion__caption {
+  margin-top:10px;
+    font-weight: 500;
+    letter-spacing: -.16px;
+    line-height: 115%;
+    font-size: 16px;
+    {% comment %} text-transform: uppercase; {% endcomment %}
+    text-align: left;
+}
+</style>
+
+
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "520 x 200px (recommended)"
+    },
+    {
+      "type": "range",
+      "id": "logo_img_width_int",
+      "min": 30,
+      "max": 500,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 180
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_img_width_int",
+      "min": 30,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile logo width",
+      "default": 100
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_h1",
+      "label": "Enable logo <h1> on home page",
+      "info": "For SEO. Deselect only if another section on the home page contains a primary page heading. [Learn more](https://cleancanvas.co.uk/support/symmetry/section-h1-setting)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Enable sticky header",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Transparent header"
+    },
+    {
+      "type": "paragraph",
+      "content": "Home page only. Ensure a full width image section is at the top, like a slideshow."
+    },
+    {
+      "type": "paragraph",
+      "content": "Store messages will be hidden."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent",
+      "label": "Enable transparent header",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "transparent_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "image_picker",
+      "id": "transparent_logo",
+      "label": "Logo",
+      "info": "Match your main logo size."
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_linklist",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "select",
+      "id": "menu_layout",
+      "label": "Menu alignment",
+      "info": "Alignment will switch to 'Underneath' if the links do not fit beside the logo",
+      "options": [
+        {
+          "value": "inline-menu-left",
+          "label": "Left"
+        },
+        {
+          "value": "inline-menu-center",
+          "label": "Center"
+        },
+        {
+          "value": "underneath",
+          "label": "Underneath"
+        }
+      ],
+      "default": "underneath"
+    },
+    {
+      "type": "text",
+      "id": "nav_featured_link",
+      "label": "Featured link",
+      "info": "Enter the title of a link to highlight it in a different color",
+      "default": "Sale"
+    },
+    {
+      "type": "header",
+      "content": "Mobile navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_linklist_mobile",
+      "label": "Mobile menu",
+      "info": "Select a different menu for mobile. Main menu is used if not selected."
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_expand_with_entire_link",
+      "label": "Enable parent link to open dropdown menu",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mobile_promo_carousel",
+      "label": "Enable carousel layout for menu promotions",
+      "info": "Disabled for dropdown menus containing only promotions",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_nav_mob_products",
+      "label": "Enable featured products",
+      "info": "Shows beneath the main menu",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "nav_mob_products_title",
+      "label": "Featured products title",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "collection",
+      "id": "nav_mob_products_collection",
+      "label": "Featured products collection"
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Enable search",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_recommendations_title",
+      "label": "Recommendations title",
+      "info": "Recommendations show when the search is opened."
+    },
+    {
+      "type": "link_list",
+      "id": "search_recommendations_menu",
+      "label": "Recommendations menu",
+      "info": "Dropdown menus will show as separate rows. Links to collections and products will show images."
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "select",
+      "id": "icon_strategy",
+      "label": "Show icons",
+      "info": "Only icons show on mobile",
+      "options": [
+        {
+          "value": "icons_cart_search",
+          "label": "On cart and search"
+        },
+        {
+          "value": "icons_all",
+          "label": "On all links"
+        },
+        {
+          "value": "icons_only",
+          "label": "Only icons, no text"
+        }
+      ],
+      "default": "icons_cart_search"
+    },
+    {
+      "type": "select",
+      "id": "cart_icon",
+      "label": "Cart icon",
+      "options": [
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "basket",
+          "label": "Basket"
+        },
+        {
+          "value": "cart",
+          "label": "Cart"
+        }
+      ],
+      "default": "basket"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu-promotion-small",
+      "name": "Small menu promotion",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Menu promotions are shown in dropdown menus. [Read more](https://cleancanvas.co.uk/support/symmetry/header)"
+        },
+        {
+          "type": "text",
+          "id": "dropdown_link_title",
+          "label": "Link name",
+          "info": "The name of any top-level link"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link URL"
+        }
+      ]
+    },
+    {
+      "type": "menu-promotion-large",
+      "name": "Wide menu promotion",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Menu promotions are shown in dropdown menus. [Read more](https://cleancanvas.co.uk/support/symmetry/header)"
+        },
+        {
+          "type": "text",
+          "id": "dropdown_link_title",
+          "label": "Link name",
+          "info": "The name of any top-level link"
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_fade",
+          "label": "Enable image fade",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image alignment",
+          "default": "right",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "Tell your story"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Wide menu promotion"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Pair text with an image to give customers insight into your brand. Tell a story, explain a product detail, or describe a new promotion.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_1_label",
+          "label": "Button 1",
+          "default": "Shop this"
+        },
+        {
+          "type": "url",
+          "id": "button_1_link",
+          "label": "Button 1 link"
+        },
+        {
+          "type": "select",
+          "id": "button_1_style",
+          "label": "Button 1 style",
+          "default": "secondary",
+          "options": [
+            {
+              "label": "Primary",
+              "value": "primary"
+            },
+            {
+              "label": "Secondary",
+              "value": "secondary"
+            },
+            {
+              "label": "Link",
+              "value": "link"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "button_2_label",
+          "label": "Button 2",
+          "default": "Shop all"
+        },
+        {
+          "type": "url",
+          "id": "button_2_link",
+          "label": "Button 2 link"
+        },
+        {
+          "type": "select",
+          "id": "button_2_style",
+          "label": "Button 2 style",
+          "default": "primary",
+          "options": [
+            {
+              "label": "Primary",
+              "value": "primary"
+            },
+            {
+              "label": "Secondary",
+              "value": "secondary"
+            },
+            {
+              "label": "Link",
+              "value": "link"
+            }
+          ]
+        },
+        {
+          "type": "text_alignment",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "default": "center"
+        },
+        {
+          "type": "header",
+          "content": "Countdown"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_countdown",
+          "label": "Show countdown",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "countdown_position",
+          "label": "Position",
+          "default": "under-heading",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "under-heading",
+              "label": "Under heading"
+            },
+            {
+              "value": "under-text",
+              "label": "Under text"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "end_date",
+          "label": "End date",
+          "info": "Required. Format: YYYY-MM-DD."
+        },
+        {
+          "type": "text",
+          "id": "end_time",
+          "label": "End time (optional)",
+          "info": "Format: 17:00 (24 hour clock). Uses the store's timezone."
+        },
+        {
+          "type": "richtext",
+          "id": "end_text",
+          "label": "End text",
+          "info": "This shows when the date and time elapses."
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_on_end",
+          "label": "Hide the timer when the date and time elapses",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "number_size",
+          "min": 20,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "label": "Number size",
+          "default": 40
+        },
+        {
+          "type": "select",
+          "id": "number_font",
+          "label": "Number font",
+          "options": [
+            {
+              "label": "Text font",
+              "value": "base"
+            },
+            {
+              "label": "Heading font",
+              "value": "heading"
+            }
+          ],
+          "default": "base"
+        },
+        {
+          "type": "select",
+          "id": "divider_type",
+          "label": "Divider type",
+          "default": "colon",
+          "options": [
+            {
+              "value": "colon",
+              "label": "Colon"
+            },
+            {
+              "value": "dot",
+              "label": "Dot"
+            },
+            {
+              "value": "line",
+              "label": "Line"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_timer_labels",
+          "label": "Show labels",
+          "default": true
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

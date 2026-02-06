@@ -1,0 +1,61 @@
+@font-face {
+  font-family: RoobertPRO;
+  src:
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-SemiBold.woff2?v=1759639007) format("woff2"),
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-SemiBold.woff2?v=1759639007) format("woff");
+  font-style: normal;
+  font-weight: 600;
+  font-display: auto;
+}
+@font-face {
+  font-family: RoobertPRO;
+  src:
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-Regular.woff2?v=1759639006) format("woff2"),
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-Regular.woff2?v=1759639006) format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: auto;
+}
+@font-face {
+  font-family: RoobertPRO;
+  src:
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-Medium.woff2?v=1759639007) format("woff2"),
+    url(https://cdn.shopify.com/s/files/1/0906/1086/0313/files/RoobertPRO-Medium.woff2?v=1759639007) format("woff");
+  font-style: normal;
+  font-weight: 500;
+  font-display: auto;
+}
+
+.collection-info,
+.menu-columns {
+  display: none;
+}
+.header .list-menu__item {
+  font: 600 18px RoobertPRO;
+}
+.home-banner-2 .title {
+  font:
+    800 50px/50px Inter,
+    sans-serif;
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+.ticker .item p {
+  font: 500 16px RoobertPRO;
+}
+.home-banner-2 .sub_title {
+  font:
+    700 30px/30px Inter,
+    sans-serif;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.home-banner-2 .text {
+  font:
+    700 18px/23px Inter,
+    sans-serif;
+  font-style: italic;
+}
+.collection-description h2 {
+  font-size: 0;
+}

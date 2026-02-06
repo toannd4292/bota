@@ -1,0 +1,32 @@
+<div class="signup-form">
+  {% form 'customer' %}
+    {% if form.posted_successfully? %}
+      <div class="signup-form__response signup-form__response--success alert">
+        <div class="heading-font h6">{{ 'newsletter.success' | t }}</div>
+      </div>
+    {% else %}
+      {%- assign form_errors_id = section.id | append: '-error' -%}
+      {%- render 'form-errors', form: form, id: form_errors_id -%}
+      <input type="hidden" name="contact[tags]" value="prospect,newsletter"/>
+      <div class="input-cs">
+        <input type="email"
+          placeholder="{{ 'newsletter.placeholder' | t }}"
+          class="signup-form__email"
+          value=""
+          name="contact[email]"
+          aria-label="{{ 'newsletter.label' | t }}"
+          {% if form.errors %}
+            autofocus
+            aria-invalid="true"
+            aria-describedby="{{ form_errors_id }}"
+          {%- endif %}
+          required />
+      <button class="btn-custom-form signup-form__button" type="submit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M16.172 10.997 11.515 6.34a1 1 0 0 1 1.414-1.414L20 11.997l-7.071 7.071a1 1 0 0 1-1.414-1.414l4.657-4.657H5a1 1 0 1 1 0-2z" fill="#fff"></path>
+    </svg>
+      </button>
+      </div>
+    {% endif %}
+  {% endform %}
+</div>

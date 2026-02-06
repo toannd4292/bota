@@ -1,0 +1,513 @@
+{%- comment -%}
+Parameters:
+  - product {Object} - Product object.
+  - no_quick_buy {Boolean} - If true, quick buy buttons are not shown (optional, default is false).
+  - no_quick_buy_markup {Boolean} - If true, quick buy button shows, but quick buy container does not (optional, default is false)
+  - custom_aspect_ratio {Number} - Aspect ratio to use for images (optional).
+  - compact {String} - Show compact version of this block (optional).
+  - card_layout {String} - May be 'landscape' or 'portrait' (optional, default is 'portrait').
+  - manual_loading {Boolean} - Whether to ensure all images need manually loading with JS (optional).
+  - prioritised_loading {Boolean} - Whether to render images immediately, not lazily (optional, default is false).
+  - icon_height {Number} - Custom icon height (optional, default is 24).
+  - grid {Number} - Desktop grid column count, used for image sizing (option, default is section.settings.grid)
+
+  Usage:
+  {% render 'product-block',
+    product: product
+  %}
+{%- endcomment -%}
+{%- liquid
+  if collection and settings.prod_thumb_url_within_coll and product.collections contains collection
+    assign product_url = product.url | within: collection
+  else
+    assign product_url = product.url
+  endif
+
+  assign product_images = product.media | where: 'media_type', 'image'
+  if settings.prod_thumb_hover_image and product_images.size > 1
+    assign show_hover_image = true
+  else
+    assign show_hover_image = false
+  endif
+
+  if grid == blank
+    assign size_cols_desktop = section.settings.grid
+  else
+    assign size_cols_desktop = grid
+  endif
+
+  if compact
+    assign no_swiping = true
+    assign no_quick_buy = true
+    assign show_hover_image = false
+  else
+    assign compact = false
+  endif
+
+  assign cheapest_variant = product.variants | sort: 'price' | first
+
+  if manual_loading
+    assign loading = 'manual'
+    assign hover_loading = 'manual'
+  elsif prioritised_loading
+    assign loading = 'eager'
+    assign hover_loading = 'lazy'
+  else
+    assign loading = 'lazy'
+    assign hover_loading = 'lazy'
+  endif
+
+  if in_predictive_search
+    assign show_vendor = settings.quick_search_show_vendor
+    assign show_price = settings.quick_search_show_price
+  else
+    assign show_vendor = section.settings.show_vendor
+    assign show_price = true
+  endif
+
+  if custom_aspect_ratio
+    assign custom_aspect_ratio = custom_aspect_ratio | at_least: 0.6
+  endif
+-%}
+
+<product-block
+  class="product-block{% if compact %} product-block--compact{% endif %}{% if card_layout == 'landscape' %} product-block--landscape{% endif %}"
+  data-product-id="{{ product.id }}"
+  data-money-format="{{ shop.money_with_currency_format | escape }}"
+  data-money-format-nocode="{{ shop.money_format | escape }}"
+>
+
+  <div class="block-inner"{% if animate %}{%- render 'animation-attrs', attrs: 'data-cc-animate', always: true -%}{% endif %}>
+    <div class="block-inner-inner">
+            <div class="wishlist-engine" data-product_id="{{  product.id }}" data-variant_id="{{ product.selected_or_first_available_variant.id }}" data-full_button="false" data-css="true"></div>
+
+      {% if product.featured_media %}
+        {%- liquid
+          assign aspect_ratios_same = true
+          for media in product.media offset: 1
+            if media.preview_image.aspect_ratio != product.media.first.preview_image.aspect_ratio
+              assign aspect_ratios_same = false
+              break
+            endif
+          endfor
+
+          if settings.prod_thumb_crop
+            assign custom_crop = settings.prod_thumb_crop_align
+          else
+            assign custom_crop = 'contain'
+          endif
+        -%}
+        <div class="image-cont {% if show_hover_image %}image-cont--with-secondary-image {% if aspect_ratios_same %}image-cont--same-aspect-ratio{% endif %}{% endif %}">
+          <div class="mobile-label first-b">
+{%- render 'product-label', product: product, cheapest_variant: cheapest_variant, only_sale: true -%}
+              </div>
+          <a class="product-link{% if settings.quickbuy_style == 'whole' %}{% unless no_quick_buy %} quickbuy-toggle{% endunless %}{% endif %}" href="{{ product_url }}" aria-hidden="true" tabindex="-1">
+            <div class="image-label-wrap">
+              <div>
+                {%- if show_hover_image -%}
+                  <div class="product-block__image product-block__image--primary{% if product.featured_media.id == product.media.first.id %}{% assign active_media_found = true %} product-block__image--active{% endif %}{% if product_images.last.id == product.featured_media.id %} product-block__image--show-on-hover{% endif %}" data-media-id="{{ product.media.first.id }}">
+                    {%- render 'image' with product.media.first.preview_image, loading: loading, size_cols_mobile: 2, size_cols_desktop: size_cols_desktop, custom_aspect_ratio: custom_aspect_ratio, custom_crop: custom_crop -%}
+                  </div>
+                  {%- for media in product_images offset: 1 -%}
+                    {%- liquid
+                      assign image_state_class = ''
+                      if media.id == product.featured_media.id
+                        assign active_media_found = true
+                        assign image_state_class = 'product-block__image--active'
+                      else
+                        if active_media_found
+                          assign active_media_found = false
+                          assign image_state_class = 'product-block__image--show-on-hover product-block__image--inactivated'
+                        else
+                          assign image_state_class = 'product-block__image--inactivated'
+                        endif
+                      endif
+                    -%}
+                    <div class="product-block__image product-block__image--secondary {{ image_state_class }}"
+                        data-media-id="{{ media.id }}"
+                        data-image-index="{{ forloop.index }}">
+                      {%- render 'image' with media.preview_image, loading: hover_loading, size_cols_mobile: 2, size_cols_desktop: size_cols_desktop, custom_aspect_ratio: custom_aspect_ratio, custom_crop: custom_crop -%}
+                    </div>
+                  {%- endfor -%}
+                {%- else -%}
+                  <div class="product-block__image product-block__image--primary product-block__image--active" data-media-id="{{ product.featured_media.id }}">
+                    {%- render 'image' with product.featured_media.preview_image, loading: loading, size_cols_mobile: 2, size_cols_desktop: size_cols_desktop, custom_aspect_ratio: custom_aspect_ratio, custom_crop: custom_crop -%}
+                  </div>
+                {%- endif -%}
+              </div>
+              {%- if show_hover_image -%}
+                {%- unless no_swiping -%}
+                  <div class="product-block__image-dots" aria-hidden="true">
+                    <div class="product-block__image-dot product-block__image-dot--active"></div><div class="product-block__image-dot"></div>
+                    {%- if product_images.size > 2 -%}
+                      <div class="product-block__image-dot product-block__image-dot--more"></div>
+                    {%- endif -%}
+                  </div>
+                {%- endunless -%}
+              {%- endif -%}
+              {%- unless compact -%}
+                {%- render 'product-label', product: product, cheapest_variant: cheapest_variant -%}
+              {%- endunless -%}
+            </div>
+          </a>
+          
+          {%- if show_hover_image -%}
+            <a class="image-page-button image-page-button--previous has-ltr-icon" href="#" aria-label="{{ 'general.slider.previous' | t | escape }}" tabindex="-1">{%- render 'icon-chevron-left', stroke_width: 1.3 -%}</a>
+            <a class="image-page-button image-page-button--next has-ltr-icon" href="#" aria-label="{{ 'general.slider.next' | t | escape }}" tabindex="-1">{%- render 'icon-chevron-right', stroke_width: 1.3 -%}</a>
+          {%- endif -%}
+
+          {%- if settings.quickbuy_style == 'button' -%}
+            <div class="quick-add-block b2b:!tw-px-3x b2b:!tw-py-4x btn quickbuy-toggles">
+            <p class="quick-add-text">Quick Add</p>
+            <div class="quick-add-sizes" data-test="cardSizesContainer" style="text-align:center"></div>
+            </div>
+
+
+         
+                <div class="btn-wrap mobile  single-product-card" >
+                <button class="btn-quick-buy button single-btn">
+                  Add to cart</button>
+            </div>
+          {%- endif -%}
+        </div>
+      {% else %}
+        <div class="image-cont">
+          <div class="placeholder-image">{{ 'product-1' | placeholder_svg_tag }}</div>
+
+          {%- if settings.quickbuy_style == 'button' -%}
+            {%- unless no_quick_buy -%}
+              <a class="btn btn--secondary quickbuy-toggle" href="{{ product_url }}">{{ 'products.product.quick_buy' | t }}</a>
+            {%- endunless -%}
+          {%- endif -%}
+        
+        </div>
+      {% endif %}
+
+      <div class="product-block__detail align-ltr-{{ settings.prod_thumb_text_align }}">
+        <div class="inner">
+          <div class="innerer">
+               {%- if settings.swatch_source != 'none' and settings.prod_thumb_show_options and hide_swatches == blank -%}
+              {%- liquid
+                if card_layout == 'landscape'
+                  assign option_limit = 5
+                else
+                  assign option_limit = 3
+                endif
+                if manual_loading
+                  assign swatch_loading = 'manual'
+                else
+                  assign swatch_loading = 'lazy'
+                endif
+              -%}
+              {%- for product_option in product.options_with_values -%}
+                {%- liquid
+                  assign show_swatches = false
+                  assign is_text_swatch = false
+                  if settings.swatch_source == 'theme' and settings.swatch_option_name contains product_option.name
+                    assign show_swatches = true
+                  elsif settings.swatch_source == 'native' and settings.prod_thumb_show_options
+                    assign native_swatch_options = product_option.values | where: 'swatch'
+                    if native_swatch_options.size > 0
+                      assign show_swatches = true
+                    endif
+                  endif
+                  if show_swatches == false and settings.prod_thumb_options_names contains product_option.name
+                    assign show_swatches = true
+                    assign is_text_swatch = true
+                  endif
+                -%}
+                {%- if show_swatches -%}
+                  {% if product_option.name == "Color" %}
+                  <div class="product-block-options{% if is_text_swatch == false %} product-block-options--swatch{% endif %}" data-option-name="{{ product_option.name | escape }}">
+                    <div class="product-block-options__inner">
+                      {%- if product.options.size == 1 -%}
+                        {%- for variant in product.variants -%}
+                          {%- liquid
+                            if compact and forloop.index > option_limit and is_text_swatch == false
+                              break
+                            endif
+
+                            if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'variant-images' and variant.featured_media == blank
+                              continue
+                            endif
+                          -%}
+                          <span class="product-block-options__item
+                              {%- unless settings.prod_thumb_options_disable_unavailable == false or variant.available %} product-block-options__item--unavailable{% endunless %}
+                              {%- if forloop.index > option_limit and is_text_swatch == false %} product-block-options__item--truncated{% endif %}"
+                            data-option-item="{{ variant.title | escape }}"
+                            {% if variant.featured_media %}data-media="{{ variant.featured_media.id }}"{% endif %}
+                            {% if is_text_swatch == false and settings.swatch_method == 'swatches' -%}
+                              data-swatch="{{ variant.title | replace: '"', '' | downcase }}"
+                            {%- endif %}
+                            {%- if settings.swatch_source == 'native' and variant.options.first.swatch.color %}
+                              data-swatch
+                              style="--swatch-background-color: rgb({{ variant.options.first.swatch.color.rgb }})"
+                            {%- endif %}>
+                            <span class="product-block-options__item__text">{{ variant.title | escape }}</span>
+                            {% if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'variant-images' and variant.featured_media.preview_image %}
+                              {%- render 'image',
+                                image: variant.featured_media,
+                                sizes: '36px',
+                                widths: '36, 72',
+                                custom_aspect_ratio: 1,
+                                custom_crop: settings.swatch_crop_align,
+                                loading: swatch_loading,
+                                fetchpriority: 'low'
+                              -%}
+                            {%- elsif settings.swatch_source == 'native' and variant.options.first.swatch.image -%}
+                              {%- render 'image',
+                                image: variant.options.first.swatch.image,
+                                sizes: '12px',
+                                widths: '12, 24',
+                                custom_aspect_ratio: 1,
+                                custom_crop: settings.swatch_crop_align,
+                                loading: swatch_loading,
+                                fetchpriority: 'low'
+                              -%}
+                            {% endif %}
+                          </span>
+                        {%- endfor -%}
+                      {%- else -%}
+                        {%- assign product_option_position_0index = product_option.position | minus: 1 -%}
+                        {%- for product_option_value in product_option.values -%}
+                          {%- liquid
+                            if compact and forloop.index > option_limit and is_text_swatch == false
+                              break
+                            endif
+
+                            assign option_value_variant = product_option_value.variant
+                            unless option_value_variant
+                              for variant in product.variants
+                                if variant.options[product_option_position_0index] == product_option_value
+                                  assign option_value_variant = variant
+                                  break
+                                endif
+                              endfor
+                            endunless
+
+                            if settings.prod_thumb_options_disable_unavailable
+                              assign is_unavailable = true
+                              for variant in product.variants
+                                if variant.available and variant.options[product_option_position_0index] == product_option_value
+                                  assign is_unavailable = false
+                                  break
+                                endif
+                              endfor
+                            else
+                              assign is_unavailable = false
+                            endif
+
+                            if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'variant-images' and option_value_variant.featured_media == blank
+                              continue
+                            endif
+                          -%}
+                          <span class="product-block-options__item
+                              {% if is_unavailable %} product-block-options__item--unavailable{% endif %}
+                              {% if forloop.index > option_limit and is_text_swatch == false %} product-block-options__item--truncated{% endif %}"
+                            data-option-item="{{ product_option_value | escape }}"
+                            {% if option_value_variant.featured_media %}data-media="{{ option_value_variant.featured_media.id }}"{% endif %}
+                            {% if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'swatches' -%}
+                              data-swatch="{{ product_option_value | replace: '"', '' | downcase }}"
+                            {% endif %}
+                            {%- if settings.swatch_source == 'native' and product_option_value.swatch.color %}
+                              data-swatch
+                              style="--swatch-background-color: rgb({{ product_option_value.swatch.color.rgb }})"
+                            {%- endif %}>
+                            <span class="product-block-options__item__text">{{ product_option_value | escape }}</span>
+                            {% if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'variant-images' and option_value_variant.featured_media.preview_image %}
+                              {%- render 'image',
+                                image: option_value_variant.featured_media,
+                                sizes: '36px',
+                                widths: '36, 72',
+                                custom_aspect_ratio: 1,
+                                custom_crop: settings.swatch_crop_align,
+                                loading: swatch_loading,
+                                fetchpriority: 'low'
+                              -%}
+                            {%- elsif settings.swatch_source == 'native' and product_option_value.swatch.image -%}
+                              {%- render 'image',
+                                image: product_option_value.swatch.image,
+                                sizes: '12px',
+                                widths: '12, 24',
+                                custom_aspect_ratio: 1,
+                                custom_crop: settings.swatch_crop_align,
+                                loading: swatch_loading,
+                                fetchpriority: 'low'
+                              -%}
+                            {% endif %}
+                          </span>
+                        {%- endfor -%}
+                      {%- endif -%}
+
+                      {%- comment %}
+                      Append custom color swatches from metafield
+                      {%- endcomment %}
+                      {%- assign color_products_collection_id = product.metafields.custom.product_colors_collection -%}
+                      {%- if color_products_collection_id -%}
+                        {% comment %} Color swatch {% endcomment %}
+                        {%- assign color_products_collection = collections[color_products_collection_id] -%}
+                        {%- if color_products_collection and product_option.name == "Color" -%}
+                          {%- assign cleaned_title = product.title | split: ' (' | first | strip -%}
+                          {%- assign product_title_parts = cleaned_title | split: ' - ' -%}
+                          {%- assign base_title = product_title_parts[0] | strip -%}
+                          {%- assign current_color_value = product_title_parts[1] | default: '' | strip -%}
+
+                          {%- for color_product in color_products_collection.products -%}
+                            {%- if color_product.id != product.id -%}
+                              {%- assign cleaned_color_product_title = color_product.title | split: ' (' | first | strip -%}
+                              {%- assign color_product_title_parts = cleaned_color_product_title | split: ' - ' -%}
+                              {%- assign color_base_title = color_product_title_parts[0] | strip -%}
+                              {%- assign color_value = color_product_title_parts[1] | default: '' | strip -%}
+
+                              {%- if color_base_title == base_title and color_value != blank -%}
+
+
+                               {%- assign related_url = color_product.url -%}
+                                      {%- if collection and settings.prod_thumb_url_within_coll and color_product.collections contains collection -%}
+                                        {%- assign related_url = color_product.url | within: collection -%}
+                                      {%- endif -%}
+
+                                      {%- assign color_images = color_product.media | where: 'media_type', 'image' -%}
+                                      {%- assign hover_media = blank -%}
+                                      {%- if color_images.size > 0 -%}
+                                        {%- for m in color_images -%}
+                                          {%- if color_product.featured_media and m.id != color_product.featured_media.id -%}
+                                            {%- assign hover_media = m -%}
+                                            {%- break -%}
+                                          {%- endif -%}
+                                        {%- endfor -%}
+                                      {%- endif -%}
+
+                                      <span
+                                        class="product-block-options__item color-swatch-js{% if settings.prod_thumb_options_disable_unavailable == false or color_product.available == false %} product-block-options__item--unavailable{% endif %}"
+                                        data-option-item="{{ color_value | escape }}"
+                                        data-related-url="{{ related_url }}"
+                                        {% if color_product.featured_media %}
+                                          data-related-image="{{ color_product.featured_media.preview_image | image_url }}"         
+                                          data-related-alt="{{ color_product.featured_media.alt | default: color_product.title | escape }}"
+                                          data-related-product-id="{{ color_product.id }}"
+
+                                        {% endif %}
+                                        {% if hover_media %}
+                                          data-related-image2="{{ hover_media.preview_image | image_url }}"                           
+                                        {% endif %}
+                                        {% if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'swatches' %}
+                                          data-swatch="{{ color_value | replace: '"', '' | downcase }}"
+                                        {% endif %}
+                                      >
+
+
+                                  <span class="product-block-options__item__text">{{ color_value | escape }}</span>
+                                  {% if is_text_swatch == false and settings.swatch_source == 'theme' and settings.swatch_method == 'variant-images' and color_product.featured_media %}
+                                    {%- render 'image',
+                                      image: color_product.featured_media,
+                                      sizes: '36px',
+                                      widths: '36, 72',
+                                      custom_aspect_ratio: 1,
+                                      custom_crop: settings.swatch_crop_align,
+                                      loading: swatch_loading,
+                                      fetchpriority: 'low'
+                                    -%}
+                                  {%- elsif settings.swatch_source == 'native' and color_product.metafields.custom.swatch_image -%}
+                                    {%- render 'image',
+                                      image: color_product.metafields.custom.swatch_image,
+                                      sizes: '12px',
+                                      widths: '12, 24',
+                                      custom_aspect_ratio: 1,
+                                      custom_crop: settings.swatch_crop_align,
+                                      loading: swatch_loading,
+                                      fetchpriority: 'low'
+                                    -%}
+                                  {% endif %}
+                                </span>
+                              {%- endif -%}
+                            {%- endif -%}
+                          {%- endfor -%}
+                        {%- endif -%}
+                        {% comment %} End color swatch {% endcomment %}
+                      {%- endif -%}
+
+                      {%- if product.options.size == 1 -%}
+                        {%- if product.variants.size > option_limit and is_text_swatch == false -%}
+                          {%- assign remaining = product.variants.size | minus: option_limit -%}
+                          {%- if compact -%}
+                            <span class="product-block-options__more-label">+ {{ remaining }}</span>
+                          {%- else -%}
+                            <span class="product-block-options__more-label">{{ 'products.product.more_swatches' | t: count: remaining }}</span>
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- else -%}
+                        {%- if product_option.values.size > option_limit and is_text_swatch == false -%}
+                          {%- assign remaining = product_option.values.size | minus: option_limit -%}
+                          {%- if compact -%}
+                            <span class="product-block-options__more-label">+ {{ remaining }}</span>
+                          {%- else -%}
+                            <span class="product-block-options__more-label">{{ 'products.product.more_swatches' | t: count: remaining }}</span>
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+                  </div>
+                  {% endif %}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            <a class="product-link{% if settings.quickbuy_style == 'whole' %}{% unless no_quick_buy %} quickbuy-toggle{% endunless %}{% endif %}" href="{{ product_url }}">
+              {%- if show_vendor -%}
+                <div class="vendor">{{ product.vendor | escape }}</div>
+              {%- endif -%}
+              <div class="mobile-label norml">
+                {%- render 'product-label', product: product, cheapest_variant: cheapest_variant -%}
+              </div>
+              <div class="product-block__title">{{ product.title | split: ' - ' | first | strip }}</div>
+
+              {%- if settings.prod_thumb_show_subtitle and product.metafields.descriptors.subtitle != blank -%}
+                <div class="product-block__subtitle">{{ product.metafields.descriptors.subtitle }}</div>
+              {%- endif -%}
+
+              {%- if show_price -%}
+                <div class="product-price product-price--block">
+                  {%- render 'price', product: product, show_currency_code: settings.product_currency_code_enabled, show_labels: true -%}
+                </div>
+              {%- endif -%}
+            </a>
+
+         
+
+            {%- if settings.enable_product_reviews_collection and product.metafields.reviews.rating_count != blank and compact == false -%}
+              {%- assign rating_count = product.metafields.reviews.rating_count | plus: 0 -%}
+              {%- if rating_count > 0 -%}
+                <div class="product-block__rating">
+                  {% render 'rating', rating_value: product.metafields.reviews.rating.value %}
+                  <span class="cc-rating-custom-caption">
+                    {{- 'products.product.reviews_count' | t: count: rating_count }}
+                  </span>
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+           <a class="btn btn--secondary quickbuy-toggle specific-quick" href="{{ product_url }}">
+          <img class=" ls-is-cached lazyloaded" data-src="https://cdn.shopify.com/s/files/1/0700/0935/6605/files/reshot-icon-shopping-bag-XE3TU26KGZ.svg?v=1765794959" alt="cart" src="https://cdn.shopify.com/s/files/1/0700/0935/6605/files/reshot-icon-shopping-bag-XE3TU26KGZ.svg?v=1765794959"></a>
+            
+    </div>
+  </div>
+
+  {%- if settings.quickbuy_style != 'off' -%}
+    {%- unless no_quick_buy_markup or no_quick_buy -%}
+      <div class="quickbuy-container use-color-scheme use-color-scheme--{{ settings.quickbuy_color_scheme }}">
+        <a href="#" class="close-detail" aria-label="{{ 'accessibility.close' | t }}" tabindex="-1">{% render 'icon-close', stroke_width: 1 %}</a>
+        <div class="inner"></div>
+      </div>
+    {%- endunless -%}
+  {%- endif -%}
+</product-block>
+<script>
+document.addEventListener('click', function(e){
+  var t = e.target.closest('.quickbuy-toggle');
+  if(!t) return;
+  if (t.tagName === 'A') e.preventDefault();  
+  e.stopPropagation();                        
+});
+</script>

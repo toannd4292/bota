@@ -1,0 +1,72 @@
+{%- liquid
+  assign popups = section.blocks | where: 'type', 'pop-up'
+  assign show_size_chart = false
+  assign size_chart_block = section.blocks | where: 'type', 'variant-picker' | first
+  if size_chart_block and size_chart_block.settings.enable_size_chart and size_chart_block.settings.size_chart_page != blank
+    assign show_size_chart = true
+    assign size_chart_page = size_chart_block.settings.size_chart_page
+
+  endif
+-%}
+
+{%- for block in popups -%}
+  <modal-dialog class="modal modal--for-product fixed top-0 left-0 w-full h-full flex items-center justify-center" id="modal-{{ block.id }}" role="dialog" aria-label="{{ block.settings.link_text | escape }}" aria-modal="true" tabindex="-1" {{ block.shopify_attributes }}>
+    <div class="modal__window relative bg-theme-bg text-theme-text text-start overflow-hidden has-motion">
+      <button type="button" class="modal__close-btn absolute js-close-modal">
+        {% render 'icon-close' %}
+        <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+      </button>
+      <div class="modal__content flex-auto h-full rte">
+        {{ block.settings.page.content }}
+      </div>
+    </div>
+  </modal-dialog>
+{%- endfor -%}
+{%- if show_size_chart -%}
+  <modal-dialog class="modal modal--for-product invisible fixed top-0 left-0 w-full h-full modal--drawer-right flex items-center justify-center modal--blur"
+    id="size-chart-{{ product.id }}-{{ section.id }}"
+    role="dialog"
+    aria-label="{{ size_chart_block.settings.size_chart_label | default: 'Size chart' }}"
+    aria-modal="true"
+    tabindex="-1">
+    <div class="modal__window relative bg-theme-bg text-theme-text text-start overflow-hidden has-motion">
+      <button type="button" class="modal__close-btn absolute js-close-modal">
+        {% render 'icon-close' %}
+        <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+      </button>
+      <div class="modal__content flex-auto h-full rte">
+        {% render 'bm-size-guide-modal-body', product: product, section_id: section.id, size_chart_page: size_chart_page   %}
+      </div>
+    </div>
+  </modal-dialog>
+{%- endif -%}
+<style>
+.modal--drawer-right{align-items:stretch!important;justify-content:flex-end!important;background:rgba(0,0,0,0);transition:background .25s ease}
+[open]:not(.is-closing).modal--drawer-right{background:rgba(0,0,0,.4)}
+.modal--drawer-right .modal__window{width:420px;max-width:100%;height:100vh;max-height:none;margin:0;border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:translateX(100%);opacity:1;transition:transform .35s ease}
+[open]:not(.is-closing).modal--drawer-right .modal__window{transform:translateX(0)}
+.modal--drawer-right.is-closing .modal__window{transform:translateX(100%)}
+.modal--drawer-right .modal__content{height:100%;overflow:auto;    padding-top: 0;}
+.modal--drawer-right .modal__close-btn{right:12px;top:12px}
+.modal--drawer-right .modal__window{transition-property:transform!important}
+@media screen and (min-width: 1441px) {
+    .modal--drawer-right .modal__window{
+        width: 750px;
+        max-width: unset;
+    }
+}
+.modal--blur{background:rgba(0,0,0,0);transition:background .25s ease}
+[open]:not(.is-closing).modal--blur{
+  background:rgba(0,0,0,.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 768px){
+  [open]:not(.is-closing).modal--blur{
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    background: rgba(0,0,0,.35);
+  }
+}
+</style>

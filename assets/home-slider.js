@@ -1,0 +1,2 @@
+$(document).ready(function(){const isRTL=document.documentElement.dir==="rtl";$(".home-slider-container").not(".slick-initialized").slick({infinite:!0,slidesToShow:1,dots:!1,arrows:!0,autoplay:!0,fade:!0,adaptiveHeight:!1,autoplaySpeed:6e3,speed:700,rtl:isRTL,responsive:[{breakpoint:991,settings:{dots:!0,arrows:!1,adaptiveHeight:!0}}]}),$(".home-slider .slide").css("display","block")});
+//# sourceMappingURL=/cdn/shop/t/296/assets/home-slider.js.map?v=142707518237351220511743087630

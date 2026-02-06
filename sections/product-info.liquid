@@ -1,0 +1,1387 @@
+
+{% assign ai_gen_id = section.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-info-section-{{ ai_gen_id }} {
+    width: 100%;
+  }
+
+  .ai-product-info-container-{{ ai_gen_id }} {
+    max-width: {{ settings.max_page_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+    margin-bottom:0px!important;
+  }
+
+  .ai-product-info-separator-{{ ai_gen_id }} {
+    width: 100%;
+    height: 1px;
+    background-color: #DEE1E6;
+    margin: 0;
+    border: none;
+  }
+
+  .ai-product-info-separator-{{ ai_gen_id }}--bottom {
+    height: 2px;
+  }
+
+  .ai-product-info-content-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 65fr 35fr;
+    gap: 40px;
+    padding: 48px 0;
+    padding-bottom:5px;
+  }
+
+  .ai-product-info-left-{{ ai_gen_id }} {
+    padding-right: 20px;
+  }
+
+  .ai-product-info-heading-{{ ai_gen_id }} {
+    font-size: {{ section.settings.heading_size }}px;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 20px 0;
+    font: 500 32px / 130% RoobertPRO;
+    letter-spacing: -.02em;
+    text-align: left;
+    margin-bottom: 20px;
+    color: #1e2426;
+  }
+
+  .ai-product-info-description-{{ ai_gen_id }},   .ai-product-info-accordion-text-{{ ai_gen_id }} {
+    font-size: {{ section.settings.text_size }}px;
+    color: {{ section.settings.text_color }};
+    line-height: 1.6;
+    margin: 0;
+        font-family: RoobertPRO !important;
+    font-size: 18px !important;
+    font-weight: 500;
+    line-height: 140%;
+    letter-spacing: -.02em;
+    text-align: left;
+    color: #1e242699;
+  }
+
+  .ai-product-info-accordion-{{ ai_gen_id }} {
+    border: none;
+        margin: 0px auto;
+    margin-right: 0;
+    max-width: 556px;
+    width: 100%;
+  }
+
+  .ai-product-info-accordion-item-{{ ai_gen_id }} {
+    border-bottom: 1px solid #DEE1E6;
+  }
+
+
+  .ai-product-info-accordion-button-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 24px 0;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: {{ section.settings.accordion_title_size }}px;
+    color: {{ section.settings.accordion_title_color }};
+    font-weight: 500;
+  }
+
+  .ai-product-info-accordion-title-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 0px;
+    font: 500 32px / 130% RoobertPRO;
+    letter-spacing: -0.35px;
+    text-align: left;
+    color: #1e2426;
+  }
+
+  .ai-product-info-accordion-title-icon-{{ ai_gen_id }} {
+    width: 0px;
+    height: 0px;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+  }
+
+  .ai-product-info-accordion-icon-{{ ai_gen_id }} {
+  width: 18px;       /* was 0px */
+  height: 18px;      /* was 0px */
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  margin-left: 10px; /* small spacing between text and chevron */
+  stroke-width: 2;
+}
+
+  .ai-product-info-mobile-button-{{ ai_gen_id }}[aria-expanded="true"] 
+.ai-product-info-accordion-icon-{{ ai_gen_id }} {
+  transform: rotate(180deg);
+}
+
+  .ai-product-info-accordion-content-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .ai-product-info-accordion-content-{{ ai_gen_id }}.active {
+    max-height: 1000px;
+  }
+
+  .ai-product-info-accordion-text-{{ ai_gen_id }} {
+    padding-bottom: 20px;
+    font-size: {{ section.settings.accordion_text_size }}px;
+    color: {{ section.settings.accordion_text_color }};
+    color: #1e242699;
+    line-height: 1.6;
+  }
+
+  .ai-product-info-materials-care-split-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding-bottom: 20px;
+  }
+
+  .ai-product-info-materials-section-{{ ai_gen_id }} h4,
+  .ai-product-info-care-section-{{ ai_gen_id }} h4 {
+    font-size: {{ section.settings.accordion_title_size }}px;
+    color: {{ section.settings.accordion_title_color }};
+    margin: 0 0 15px 0;
+    font-weight: 600;
+  }
+
+  .ai-product-info-materials-text-{{ ai_gen_id }} {
+    font-size: 18px;
+    color: {{ section.settings.accordion_text_color }};
+    line-height: 1.6;
+    margin: 0;
+    color: #1e242699;
+  }
+
+  .ai-product-info-care-list-{{ ai_gen_id }} {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ai-product-info-care-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 18px;
+    color: {{ section.settings.accordion_text_color }};
+     letter-spacing: -.02em;
+    text-align: left;
+    color: #1e242699;
+  }
+
+  .ai-product-info-care-item-{{ ai_gen_id }}:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-product-info-care-icon-{{ ai_gen_id }} {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+  }
+
+  .ai-product-info-mobile-accordion-{{ ai_gen_id }} {
+    display: none;
+  }
+@media screen and (max-width: 1440px) {
+ .ai-product-info-heading-{{ ai_gen_id }},  .ai-product-info-accordion-title-wrapper-{{ ai_gen_id }}  {
+  font-size:24px;
+ }
+  .ai-product-info-description-{{ ai_gen_id }}, .ai-product-info-materials-text-{{ ai_gen_id }},  .ai-product-info-accordion-text-{{ ai_gen_id }}  {
+    font-size:16px!important;
+  }
+    .ai-product-info-care-item-{{ ai_gen_id }} {
+
+        font-size: 16px;
+    line-height: 25px;
+    letter-spacing: -.02em;
+    text-align: left;
+    color: #1e242699;
+  }
+}
+  @media screen and (max-width: 768px) {
+      .ai-product-info-materials-section-{{ ai_gen_id }} h4,
+  .ai-product-info-care-section-{{ ai_gen_id }} h4 {
+      font-size:16px!important;
+  }
+      .ai-product-info-description-{{ ai_gen_id }}, .ai-product-info-materials-text-{{ ai_gen_id }},  .ai-product-info-care-item-{{ ai_gen_id }}   {
+    font-size:14px!important;
+  }
+    .ai-product-info-container-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+
+    .ai-product-info-content-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-product-info-mobile-accordion-{{ ai_gen_id }} {
+      display: block;
+      padding:  0;
+    }
+
+    .ai-product-info-mobile-item-{{ ai_gen_id }} {
+      border-bottom: 1px solid #DEE1E6;
+    }
+
+    .ai-product-info-mobile-item-{{ ai_gen_id }}:last-child {
+      border-bottom: none;
+    }
+
+    .ai-product-info-mobile-button-{{ ai_gen_id }} {
+  width: 100%;
+  padding: 20px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between; /* pushes chevron to the right */
+  align-items: center;
+  font-size: {{ section.settings.accordion_title_size }}px;
+  color: {{ section.settings.accordion_title_color }};
+  font-weight: 500;
+}
+
+    .ai-product-info-mobile-content-{{ ai_gen_id }} {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .ai-product-info-mobile-content-{{ ai_gen_id }}.active {
+      max-height: 1000px;
+    }
+
+    .ai-product-info-mobile-text-{{ ai_gen_id }} {
+      padding-bottom: 4px;
+      font-size: {{ section.settings.accordion_text_size }}px;
+      color: {{ section.settings.accordion_text_color }};
+      line-height: 1.6;
+              color: #1e242699 !important;
+    }
+
+    .ai-product-info-materials-care-split-{{ ai_gen_id }} {
+      grid-template-columns: 1fr 1fr ;
+      gap: 20px;
+    }
+   .ai-product-info-mobile-button-{{ ai_gen_id }} {
+        width: 100%;
+        padding: 24px 0;
+    }
+     .ai-product-info-mobile-button-{{ ai_gen_id }}[aria-expanded="true"]  {
+        padding-bottom:16px;
+    }
+    .ai-product-info-accordion-title-wrapper-{{ ai_gen_id }}  {
+    font-size: 20px;
+}
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-product-info-container-{{ ai_gen_id }} {
+      padding: 0 10px;
+    }
+  }
+
+  @media screen and (min-width: {{ settings.max_page_width | plus: 40 }}px) {
+    .ai-product-info-container-{{ ai_gen_id }} {
+      padding: 0 20px;
+    }
+  }
+{% endstyle %}
+
+<product-info-section-{{ ai_gen_id }} class="ai-product-info-section-{{ ai_gen_id }} descrip-tab" >
+  <div class="ai-product-info-container-{{ ai_gen_id }} container">
+    <hr class="ai-product-info-separator-{{ ai_gen_id }}">
+    
+    <div class="ai-product-info-content-{{ ai_gen_id }}">
+      <div class="ai-product-info-left-{{ ai_gen_id }}">
+        <h2 class="ai-product-info-heading-{{ ai_gen_id }}">{{ section.settings.heading }}</h2>
+        <div class="ai-product-info-description-{{ ai_gen_id }}">
+        {{ product.description }}
+        
+        {%- if product.metafields.custom.special_features.value -%}
+          <div class="why_special">
+            <div class="why_special_wr">
+              {%- for feature in product.metafields.custom.special_features.value -%}
+                <div class="why_special_item">
+                  <div class="icon_box">
+                    <img class="lazyload" 
+                        data-src="https:{{ feature.icon }}" 
+                        alt="{{ feature.label }}" 
+                        src="https:{{ feature.icon }}">
+                  </div>
+                  <p>{{ feature.label }}</p>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+      </div>
+      
+      <div class="ai-product-info-accordion-{{ ai_gen_id }}">
+        {% for i in (1..5) %}
+          {% liquid
+            assign title_key = 'accordion_' | append: i | append: '_title'
+            assign content_key = 'accordion_' | append: i | append: '_content'
+            assign icon_key = 'accordion_' | append: i | append: '_icon'
+            assign type_key = 'accordion_' | append: i | append: '_type'
+            assign materials_key = 'accordion_' | append: i | append: '_materials'
+            assign title = section.settings[title_key]
+            assign content = section.settings[content_key]
+            assign icon = section.settings[icon_key]
+            assign type = section.settings[type_key]
+            assign materials = section.settings[materials_key]
+          %}
+          
+          {% if title != blank %}
+            <div class="ai-product-info-accordion-item-{{ ai_gen_id }}">
+              <button 
+                class="ai-product-info-accordion-button-{{ ai_gen_id }}"
+                aria-expanded="false"
+                data-accordion-toggle="{{ i }}"
+              >
+                <div class="ai-product-info-accordion-title-wrapper-{{ ai_gen_id }}">
+                  {% if icon != 'none' %}
+                    {% case icon %}
+                      {% when 'wash' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="white">
+                          <path d="M3 6h18l-2 12H5L3 6z"></path>
+                          <path d="M3 6l2-4h14l2 4"></path>
+                          <circle cx="12" cy="13" r="2"></circle>
+                        </svg>
+                      {% when 'bleach' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <polygon points="12,2 22,20 2,20"></polygon>
+                          <line x1="8" y1="16" x2="16" y2="16"></line>
+                        </svg>
+                      {% when 'iron' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                          <circle cx="12" cy="14" r="1"></circle>
+                        </svg>
+                      {% when 'dry-clean' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <path d="M8 12h8"></path>
+                          <path d="M12 8v8"></path>
+                        </svg>
+                      {% when 'colors' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="13.5" cy="6.5" r=".5"></circle>
+                          <circle cx="17.5" cy="10.5" r=".5"></circle>
+                          <circle cx="8.5" cy="7.5" r=".5"></circle>
+                          <circle cx="6.5" cy="12.5" r=".5"></circle>
+                          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                        </svg>
+                      {% when 'shipping' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <rect x="1" y="3" width="15" height="13"></rect>
+                          <polygon points="16,8 20,8 23,11 23,16 16,16 16,8"></polygon>
+                          <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                          <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                      {% when 'size' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <polyline points="15,3 21,3 21,9"></polyline>
+                          <polyline points="9,21 3,21 3,15"></polyline>
+                          <line x1="21" y1="3" x2="14" y2="10"></line>
+                          <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                      {% when 'materials' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                          <polyline points="3.27,6.96 12,12.01 20.73,6.96"></polyline>
+                          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                      {% when 'info' %}
+                        <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="16" x2="12" y2="12"></line>
+                          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    {% endcase %}
+                  {% endif %}
+                  {{ title }}
+                </div>
+                <svg class="ai-product-info-accordion-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+              </button>
+              <div class="ai-product-info-accordion-content-{{ ai_gen_id }}" data-accordion-content="{{ i }}">
+                {% if type == 'materials_and_care' %}
+                  <div class="ai-product-info-materials-care-split-{{ ai_gen_id }}">
+                    <div class="ai-product-info-materials-section-{{ ai_gen_id }}">
+                      <h4>Materials</h4>
+                      <div class="ai-product-info-materials-text-{{ ai_gen_id }}">
+                        {{ materials }}
+                      </div>
+                    </div>
+                    <div class="ai-product-info-care-section-{{ ai_gen_id }}">
+                      <h4>Care</h4>
+                      <ul class="ai-product-info-care-list-{{ ai_gen_id }}">
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18l-2 12H5L3 6z"></path>
+                            <path d="M3 6l2-4h14l2 4"></path>
+                            <circle cx="12" cy="13" r="2"></circle>
+                            <path d="M8 11l1 1 3-3"></path>
+                          </svg>
+                          Machine wash cold
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polygon points="12,2 22,20 2,20"></polygon>
+                            <line x1="8" y1="16" x2="16" y2="16"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not bleach
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                            <circle cx="12" cy="14" r="1"></circle>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not iron
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8 12h8"></path>
+                            <path d="M12 8v8"></path>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not dry clean
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="8" cy="8" r="3" fill="currentColor"></circle>
+                            <circle cx="16" cy="8" r="3" fill="currentColor"></circle>
+                            <circle cx="8" cy="16" r="3" fill="currentColor"></circle>
+                            <circle cx="16" cy="16" r="3" fill="currentColor"></circle>
+                          </svg>
+                          Wash with similar colors
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                {% elsif type == 'care_instructions' %}
+                  <div class="ai-product-info-accordion-text-{{ ai_gen_id }}">
+                    <ul class="ai-product-info-care-list-{{ ai_gen_id }}">
+                      <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                        <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M3 6h18l-2 12H5L3 6z"></path>
+                          <path d="M3 6l2-4h14l2 4"></path>
+                          <circle cx="12" cy="13" r="2"></circle>
+                          <path d="M8 11l1 1 3-3"></path>
+                        </svg>
+                        Machine wash cold
+                      </li>
+                      <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                        <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <polygon points="12,2 22,20 2,20"></polygon>
+                          <line x1="8" y1="16" x2="16" y2="16"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Do not bleach
+                      </li>
+                      <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                        <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                          <circle cx="12" cy="14" r="1"></circle>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Do not iron
+                      </li>
+                      <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                        <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <path d="M8 12h8"></path>
+                          <path d="M12 8v8"></path>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Do not dry clean
+                      </li>
+                      <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                        <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="8" cy="8" r="3" fill="currentColor"></circle>
+                          <circle cx="16" cy="8" r="3" fill="currentColor"></circle>
+                          <circle cx="8" cy="16" r="3" fill="currentColor"></circle>
+                          <circle cx="16" cy="16" r="3" fill="currentColor"></circle>
+                        </svg>
+                        Wash with similar colors
+                      </li>
+                    </ul>
+                  </div>
+                {% else %}
+                  <div class="ai-product-info-accordion-text-{{ ai_gen_id }}">
+                    {{ content }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ai-product-info-mobile-accordion-{{ ai_gen_id }}">
+      <div class="ai-product-info-mobile-item-{{ ai_gen_id }}">
+        <button 
+          class="ai-product-info-mobile-button-{{ ai_gen_id }}"
+          aria-expanded="false"
+          data-mobile-toggle="description"
+        >
+          <div class="ai-product-info-accordion-title-wrapper-{{ ai_gen_id }}">
+            <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            {{ section.settings.heading }}
+          </div>
+          <svg class="ai-product-info-accordion-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="6,9 12,15 18,9"></polyline>
+          </svg>
+        </button>
+        <div class="ai-product-info-mobile-content-{{ ai_gen_id }}" data-mobile-content="description">
+          <div class="ai-product-info-mobile-text-{{ ai_gen_id }}">
+            {{ product.description }}
+            {%- if product.metafields.custom.special_features.value -%}
+          <div class="why_special">
+            <div class="why_special_wr">
+              {%- for feature in product.metafields.custom.special_features.value -%}
+                <div class="why_special_item">
+                  <div class="icon_box">
+                    <img class="lazyload" 
+                        data-src="https:{{ feature.icon }}" 
+                        alt="{{ feature.label }}" 
+                        src="https:{{ feature.icon }}">
+                  </div>
+                  <p>{{ feature.label }}</p>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      {% for i in (1..5) %}
+        {% liquid
+          assign title_key = 'accordion_' | append: i | append: '_title'
+          assign content_key = 'accordion_' | append: i | append: '_content'
+          assign icon_key = 'accordion_' | append: i | append: '_icon'
+          assign type_key = 'accordion_' | append: i | append: '_type'
+          assign materials_key = 'accordion_' | append: i | append: '_materials'
+          assign title = section.settings[title_key]
+          assign content = section.settings[content_key]
+          assign icon = section.settings[icon_key]
+          assign type = section.settings[type_key]
+          assign materials = section.settings[materials_key]
+        %}
+        
+        {% if title != blank %}
+          <div class="ai-product-info-mobile-item-{{ ai_gen_id }}">
+            <button 
+              class="ai-product-info-mobile-button-{{ ai_gen_id }}"
+              aria-expanded="false"
+              data-mobile-toggle="{{ i }}"
+            >
+              <div class="ai-product-info-accordion-title-wrapper-{{ ai_gen_id }}">
+                {% if icon != 'none' %}
+                  {% case icon %}
+                    {% when 'wash' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M3 6h18l-2 12H5L3 6z"></path>
+                        <path d="M3 6l2-4h14l2 4"></path>
+                        <circle cx="12" cy="13" r="2"></circle>
+                      </svg>
+                    {% when 'bleach' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polygon points="12,2 22,20 2,20"></polygon>
+                        <line x1="8" y1="16" x2="16" y2="16"></line>
+                      </svg>
+                    {% when 'iron' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                        <circle cx="12" cy="14" r="1"></circle>
+                      </svg>
+                    {% when 'dry-clean' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 12h8"></path>
+                        <path d="M12 8v8"></path>
+                      </svg>
+                    {% when 'colors' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="13.5" cy="6.5" r=".5"></circle>
+                        <circle cx="17.5" cy="10.5" r=".5"></circle>
+                        <circle cx="8.5" cy="7.5" r=".5"></circle>
+                        <circle cx="6.5" cy="12.5" r=".5"></circle>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                      </svg>
+                    {% when 'shipping' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16,8 20,8 23,11 23,16 16,16 16,8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                      </svg>
+                    {% when 'size' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="15,3 21,3 21,9"></polyline>
+                        <polyline points="9,21 3,21 3,15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                      </svg>
+                    {% when 'materials' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27,6.96 12,12.01 20.73,6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                      </svg>
+                    {% when 'info' %}
+                      <svg class="ai-product-info-accordion-title-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                      </svg>
+                  {% endcase %}
+                {% endif %}
+                {{ title }}
+              </div>
+              <svg class="ai-product-info-accordion-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <polyline points="6,9 12,15 18,9"></polyline>
+              </svg>
+            </button>
+            <div class="ai-product-info-mobile-content-{{ ai_gen_id }}" data-mobile-content="{{ i }}">
+              <div class="ai-product-info-mobile-text-{{ ai_gen_id }}">
+                {% if type == 'materials_and_care' %}
+                  <div class="ai-product-info-materials-care-split-{{ ai_gen_id }}">
+                    <div class="ai-product-info-materials-section-{{ ai_gen_id }}">
+                      <h4>Materials</h4>
+                      <div class="ai-product-info-materials-text-{{ ai_gen_id }}">
+                        {{ materials }}
+                      </div>
+                    </div>
+                    <div class="ai-product-info-care-section-{{ ai_gen_id }}">
+                      <h4>Care</h4>
+                      <ul class="ai-product-info-care-list-{{ ai_gen_id }}">
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18l-2 12H5L3 6z"></path>
+                            <path d="M3 6l2-4h14l2 4"></path>
+                            <circle cx="12" cy="13" r="2"></circle>
+                            <path d="M8 11l1 1 3-3"></path>
+                          </svg>
+                          Machine wash cold
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polygon points="12,2 22,20 2,20"></polygon>
+                            <line x1="8" y1="16" x2="16" y2="16"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not bleach
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                            <circle cx="12" cy="14" r="1"></circle>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not iron
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8 12h8"></path>
+                            <path d="M12 8v8"></path>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                          Do not dry clean
+                        </li>
+                        <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                          <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="8" cy="8" r="3" fill="currentColor"></circle>
+                            <circle cx="16" cy="8" r="3" fill="currentColor"></circle>
+                            <circle cx="8" cy="16" r="3" fill="currentColor"></circle>
+                            <circle cx="16" cy="16" r="3" fill="currentColor"></circle>
+                          </svg>
+                          Wash with similar colors
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                {% elsif type == 'care_instructions' %}
+                  <ul class="ai-product-info-care-list-{{ ai_gen_id }}">
+                    <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                      <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M3 6h18l-2 12H5L3 6z"></path>
+                        <path d="M3 6l2-4h14l2 4"></path>
+                        <circle cx="12" cy="13" r="2"></circle>
+                        <path d="M8 11l1 1 3-3"></path>
+                      </svg>
+                      Machine wash cold
+                    </li>
+                    <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                      <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polygon points="12,2 22,20 2,20"></polygon>
+                        <line x1="8" y1="16" x2="16" y2="16"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                      Do not bleach
+                    </li>
+                    <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                      <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 3h6l3 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l3-6z"></path>
+                        <circle cx="12" cy="14" r="1"></circle>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                      Do not iron
+                    </li>
+                    <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                      <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 12h8"></path>
+                        <path d="M12 8v8"></path>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                      Do not dry clean
+                    </li>
+                    <li class="ai-product-info-care-item-{{ ai_gen_id }}">
+                      <svg class="ai-product-info-care-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="8" cy="8" r="3" fill="currentColor"></circle>
+                        <circle cx="16" cy="8" r="3" fill="currentColor"></circle>
+                        <circle cx="8" cy="16" r="3" fill="currentColor"></circle>
+                        <circle cx="16" cy="16" r="3" fill="currentColor"></circle>
+                      </svg>
+                      Wash with similar colors
+                    </li>
+                  </ul>
+                {% else %}
+                  {{ content }}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <hr class="ai-product-info-separator-{{ ai_gen_id }} ai-product-info-separator-{{ ai_gen_id }}--bottom">
+  </div>
+</product-info-section-{{ ai_gen_id }}>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const section = document.querySelector('product-info-section-{{ ai_gen_id }}');
+
+
+  if (!section) return;
+
+
+  const desktopButtons = section.querySelectorAll('[data-accordion-toggle]');
+  const mobileButtons = section.querySelectorAll('[data-mobile-toggle]');
+
+
+  desktopButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-accordion-toggle');
+      const content = section.querySelector(`[data-accordion-content="${targetId}"]`);
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+
+      desktopButtons.forEach(btn => {
+        btn.setAttribute('aria-expanded', 'false');
+        const btnContent = section.querySelector(`[data-accordion-content="${btn.getAttribute('data-accordion-toggle')}"]`);
+        if (btnContent) btnContent.classList.remove('active');
+      });
+
+
+      if (!isExpanded) {
+        button.setAttribute('aria-expanded', 'true');
+        content.classList.add('active');
+      }
+    });
+  });
+
+
+  mobileButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-mobile-toggle');
+      const content = section.querySelector(`[data-mobile-content="${targetId}"]`);
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+
+      mobileButtons.forEach(btn => {
+        btn.setAttribute('aria-expanded', 'false');
+        const btnContent = section.querySelector(`[data-mobile-content="${btn.getAttribute('data-mobile-toggle')}"]`);
+        if (btnContent) btnContent.classList.remove('active');
+      });
+
+
+      if (!isExpanded) {
+        button.setAttribute('aria-expanded', 'true');
+        content.classList.add('active');
+      }
+    });
+  });
+
+
+});
+</script>
+
+
+
+{% schema %}
+{
+  "name": "Product info section",
+ "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Left section"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Product Details"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description text size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Description text color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Accordion style"
+    },
+    {
+      "type": "range",
+      "id": "accordion_title_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Accordion title size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "accordion_title_color",
+      "label": "Accordion title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "accordion_text_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Accordion text size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "accordion_text_color",
+      "label": "Accordion text color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Accordion item 1"
+    },
+    {
+      "type": "text",
+      "id": "accordion_1_title",
+      "label": "Title",
+      "default": "Materials & Care"
+    },
+    {
+      "type": "select",
+      "id": "accordion_1_icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "wash",
+          "label": "Wash"
+        },
+        {
+          "value": "bleach",
+          "label": "Bleach"
+        },
+        {
+          "value": "iron",
+          "label": "Iron"
+        },
+        {
+          "value": "dry-clean",
+          "label": "Dry Clean"
+        },
+        {
+          "value": "colors",
+          "label": "Colors"
+        },
+        {
+          "value": "shipping",
+          "label": "Shipping"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "materials",
+          "label": "Materials"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        }
+      ],
+      "default": "materials"
+    },
+    {
+      "type": "select",
+      "id": "accordion_1_type",
+      "label": "Content type",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom content"
+        },
+        {
+          "value": "care_instructions",
+          "label": "Care instructions with icons"
+        },
+        {
+          "value": "materials_and_care",
+          "label": "Materials and care split"
+        }
+      ],
+      "default": "materials_and_care"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_1_content",
+      "label": "Content",
+      "info": "Only used when content type is set to custom content"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_1_materials",
+      "label": "Materials content",
+      "default": "<p>100% Cotton<br>Soft and breathable fabric</p>",
+      "info": "Only used when content type is set to materials and care split"
+    },
+    {
+      "type": "header",
+      "content": "Accordion item 2"
+    },
+    {
+      "type": "text",
+      "id": "accordion_2_title",
+      "label": "Title",
+      "default": "Shipping & Returns"
+    },
+    {
+      "type": "select",
+      "id": "accordion_2_icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "wash",
+          "label": "Wash"
+        },
+        {
+          "value": "bleach",
+          "label": "Bleach"
+        },
+        {
+          "value": "iron",
+          "label": "Iron"
+        },
+        {
+          "value": "dry-clean",
+          "label": "Dry Clean"
+        },
+        {
+          "value": "colors",
+          "label": "Colors"
+        },
+        {
+          "value": "shipping",
+          "label": "Shipping"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "materials",
+          "label": "Materials"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        }
+      ],
+      "default": "shipping"
+    },
+    {
+      "type": "select",
+      "id": "accordion_2_type",
+      "label": "Content type",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom content"
+        },
+        {
+          "value": "care_instructions",
+          "label": "Care instructions with icons"
+        },
+        {
+          "value": "materials_and_care",
+          "label": "Materials and care split"
+        }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_2_content",
+      "label": "Content",
+      "default": "<p>Free shipping on orders over $100. Returns accepted within 30 days.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_2_materials",
+      "label": "Materials content",
+      "info": "Only used when content type is set to materials and care split"
+    },
+    {
+      "type": "header",
+      "content": "Accordion item 3"
+    },
+    {
+      "type": "text",
+      "id": "accordion_3_title",
+      "label": "Title"
+    },
+    {
+      "type": "select",
+      "id": "accordion_3_icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "wash",
+          "label": "Wash"
+        },
+        {
+          "value": "bleach",
+          "label": "Bleach"
+        },
+        {
+          "value": "iron",
+          "label": "Iron"
+        },
+        {
+          "value": "dry-clean",
+          "label": "Dry Clean"
+        },
+        {
+          "value": "colors",
+          "label": "Colors"
+        },
+        {
+          "value": "shipping",
+          "label": "Shipping"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "materials",
+          "label": "Materials"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "accordion_3_type",
+      "label": "Content type",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom content"
+        },
+        {
+          "value": "care_instructions",
+          "label": "Care instructions with icons"
+        },
+        {
+          "value": "materials_and_care",
+          "label": "Materials and care split"
+        }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_3_content",
+      "label": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_3_materials",
+      "label": "Materials content",
+      "info": "Only used when content type is set to materials and care split"
+    },
+    {
+      "type": "header",
+      "content": "Accordion item 4"
+    },
+    {
+      "type": "text",
+      "id": "accordion_4_title",
+      "label": "Title"
+    },
+    {
+      "type": "select",
+      "id": "accordion_4_icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "wash",
+          "label": "Wash"
+        },
+        {
+          "value": "bleach",
+          "label": "Bleach"
+        },
+        {
+          "value": "iron",
+          "label": "Iron"
+        },
+        {
+          "value": "dry-clean",
+          "label": "Dry Clean"
+        },
+        {
+          "value": "colors",
+          "label": "Colors"
+        },
+        {
+          "value": "shipping",
+          "label": "Shipping"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "materials",
+          "label": "Materials"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "accordion_4_type",
+      "label": "Content type",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom content"
+        },
+        {
+          "value": "care_instructions",
+          "label": "Care instructions with icons"
+        },
+        {
+          "value": "materials_and_care",
+          "label": "Materials and care split"
+        }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_4_content",
+      "label": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_4_materials",
+      "label": "Materials content",
+      "info": "Only used when content type is set to materials and care split"
+    },
+    {
+      "type": "header",
+      "content": "Accordion item 5"
+    },
+    {
+      "type": "text",
+      "id": "accordion_5_title",
+      "label": "Title"
+    },
+    {
+      "type": "select",
+      "id": "accordion_5_icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "wash",
+          "label": "Wash"
+        },
+        {
+          "value": "bleach",
+          "label": "Bleach"
+        },
+        {
+          "value": "iron",
+          "label": "Iron"
+        },
+        {
+          "value": "dry-clean",
+          "label": "Dry Clean"
+        },
+        {
+          "value": "colors",
+          "label": "Colors"
+        },
+        {
+          "value": "shipping",
+          "label": "Shipping"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "materials",
+          "label": "Materials"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "accordion_5_type",
+      "label": "Content type",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom content"
+        },
+        {
+          "value": "care_instructions",
+          "label": "Care instructions with icons"
+        },
+        {
+          "value": "materials_and_care",
+          "label": "Materials and care split"
+        }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_5_content",
+      "label": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "accordion_5_materials",
+      "label": "Materials content",
+      "info": "Only used when content type is set to materials and care split"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product info section"
+    }
+  ]
+}
+{% endschema %}

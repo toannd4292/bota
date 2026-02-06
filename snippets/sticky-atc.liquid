@@ -1,0 +1,471 @@
+{%- liquid
+  if product.template_suffix contains 'preorder'
+    assign add_to_cart_text = 'products.product.preorder' | t
+  else
+    assign add_to_cart_text = 'products.product.add_to_cart' | t
+  endif
+  if section.settings.sticky_atc_behavior == 'scroll' or current_variant == false
+    assign button_text = 'products.product.view_details' | t
+  elsif current_variant.available
+    assign button_text = add_to_cart_text
+  else
+    assign button_text = 'products.variant.no_stock' | t
+  endif
+  assign anchor = '#product-info'
+  assign product_form_id = 'product-form-' | append: section.id | append: '-' | append: product.id | append: '-sticky'
+-%}
+<link rel="stylesheet" href="{{ 'sticky-atc.css' | asset_url }}" media="print" onload="this.media='all'">
+<script src="{{ 'sticky-atc.js' | asset_url }}" defer="defer"></script>
+
+<sticky-atc class="sticky-quick-add product band-page sticky-mode sticky-up{% if section.settings.sticky_atc_mobile == false %} sticky-atc--hide-on-mobile{% endif %}" data-patriotic="false" data-current-variant="{{ current_variant.id }}" data-variants='{{ product.variants | json | escape }}' data-options='{{ product.options | json | escape }}' data-money-format="{{ shop.money_format | escape }}">
+  <div class="container">
+    <div class="flex">
+      <div class="product-info">
+        <div class="product-info__label">Product:</div>
+        <div class="product-info__value">{{ product.title }}</div>
+      </div>
+      {%- if product.options_with_values.size > 0 -%}
+        {%- for o in product.options_with_values -%}
+          {%- assign oname = o.name | strip | downcase -%}
+          <div class="product-info form-option" data-option-name="{{ o.name }}">
+            <div class="product-info__label">{{ o.name }}:</div>
+            <div class="product-info__value" data-meta="">
+              {%- assign current_val = o.selected_value -%}
+              {%- if oname contains 'color' or oname contains 'colour' or oname == 'colore' or oname == 'couleur' or oname == 'колір' or oname == 'اللون' or oname == 'צבע' -%}
+                <span></span>{{ current_val }}
+              {%- else -%}
+                {{ current_val }}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+      <div class="product-info">
+        <div class="product-info__label">Price:</div>
+        <div class="product-info__value">
+          <div class="price price--large">
+            <dl>
+              <div class="price__sale">
+                <dd>
+                  <span class="price-item price-item--sale">
+                    <span class="money">{{ current_variant.price | money }}</span>
+                  </span>
+                </dd>
+              </div>
+            </dl>
+            <div class="texes-info"><span class="canada-taxes">Free shipping included</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {%- if section.settings.sticky_atc_behavior == 'add_to_cart' and current_variant -%}
+      {% form 'product', product, id: product_form_id, class: 'form js-product-form', data-product-id: product.id %}
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+        <button class="btn btn--compact add-to-cart btn-add-stick" type="submit" name="add" data-unavailable-text="{{ 'products.product.view_details' | t }}" data-add-to-cart-text="{{ add_to_cart_text | escape }}">{{- button_text -}}</button>
+      {% endform %}
+    {%- else -%}
+      <a class="btn btn--{{ section.settings.sticky_atc_button_style }} btn--compact add-to-cart" href="{{ anchor }}">{{- button_text -}}</a>
+    {%- endif -%}
+  </div>
+  <style>
+    .sticky-quick-add .product-info{font:500 18px/110% RoobertPRO;letter-spacing:-.02em;flex-direction:column}
+    .sticky-quick-add .product-info__value *{margin-left:0}
+    .sticky-quick-add .product-info+.product-info,html[dir='rtl'] .sticky-quick-add .product-info{margin-left:40px}
+    .sticky-quick-add .product-info__label{color:#adb3bc;margin-bottom:8px;font:500 16px/140% RoobertPRO}
+    .sticky-quick-add .product-info__value{display:flex;align-items:center}
+    .sticky-quick-add .product-info__value>span{height:16px;width:16px;margin-right:8px;border-radius:50%;border:none}
+    .sticky-quick-add .product-info__value>span:has(.triangle),.sticky-quick-add .product-info__value .product-color_swatch.color_swatch_item.color_active{height:22px;width:22px;min-width:22px;margin-right:8px;border-radius:50%}
+    .sticky-quick-add .product-info__value[data-meta='#fdfdff']>span,.sticky-quick-add .product-info__value[data-meta='#f8f9f9']>span{border:1px solid #ccc}
+    .sticky-quick-add .price .money{font-size:16px}
+    .sticky-quick-add .btn-add-stick{border-radius:50px}
+    .sticky-quick-add{padding:16px 0 13px;background:#fff;left:0;right:0;top:0;z-index:4;opacity:0;transition:.3s;position:fixed;transform:translateY(-100%);height:fit-content}
+    .sticky-mode{top:32px;opacity:1;padding:16px}
+    .sticky-mode.sticky-up{top:48px}
+    .sticky-quick-add .container,.sticky-quick-add .flex{display:flex;align-items:center}
+    @media(max-width:991px){
+      sticky-atc .js-product-form {
+    width: 100%;
+}
+.sticky-quick-add.band-page .btn-add-stick {
+    width: 100%;
+    max-width: 343px;
+    height: 56px;
+    padding: 4px;
+    margin: 0 auto;
+    font-weight: 600;
+}
+    .sticky-mode.sticky-up {
+        background: transparent;
+    }
+      .sticky-quick-add{top:auto;bottom:0;padding:16px 0 24px;background-color:transparent;transform:translateY(100%)}.sticky-quick-add.band-page{background:transparent}.sticky-mode{top:auto}.sticky-quick-add .flex{        display: none !important;flex-direction:column;align-items:flex-start;width:calc(100% - 120px)}.sticky-quick-add .btn-add-stick{width:100%;max-width:343px;height:56px;margin:0 auto}}
+  used for: transparent header, dropdown nav, docked utility bar
+.sticky-atc {
+  --gutter-content: 16px;
+  position: fixed;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  z-index: 10;
+  visibility: visible;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: var(--gutter-content) var(--container-pad-x) calc(var(--gutter-content) + env(safe-area-inset-bottom, 0px) * 1.5);
+  line-height: 1.4em;
+  color: rgb(var(--body-text-color));
+  background-color: rgb(var(--body-bg-color));
+  box-shadow: 0 0 12px 1px rgba(0, 0, 0, 0.12);
+  transition-property: transform, opacity, visibility;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+
+.scrolled-to-bottom .sticky-atc {
+  visibility: hidden;
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+{% comment %} .sticky-atc--hide-on-mobile {
+  display: none;
+} {% endcomment %}
+
+.sticky-atc__image {
+  --aspect-ratio: 1;
+  flex: none;
+  width: 48px;
+  margin-inline-end: 1.2em;
+  display: none;
+  background: var(--product-block-blend-bg, none);
+}
+.sticky-atc__image .theme-img {
+  mix-blend-mode: var(--product-block-blend-mode, none);
+}
+
+.sticky-atc__details {
+  flex-grow: 1;
+  margin-inline-end: calc(var(--gutter-content) * 2);
+}
+
+.sticky-atc__details__title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sticky-atc__details__variant {
+  display: flex;
+  align-items: baseline;
+  margin-top: 0.25em;
+}
+
+.sticky-atc__details__variant__title {
+  margin-right: 0.5em;
+}
+
+.sticky-atc__details__variant__sep {
+  margin-right: 0.5em;
+}
+
+.sticky-atc__buttons {
+  flex: none;
+}
+
+.sticky-atc__error {
+  position: absolute;
+  bottom: calc(100% + var(--gutter-content));
+  inset-inline-end: var(--gutter-content);
+  padding: var(--gutter-content);
+  color: rgb(var(--body-text-color));
+  background-color: rgb(var(--body-bg-color));
+  box-shadow: 0 6px 12px 1px rgba(0, 0, 0, 0.12);
+  border-radius: var(--btn-border-radius);
+}
+
+.sticky-atc-anchor {
+  display: block;
+  visibility: hidden;
+  position: relative;
+}
+@media (min-width: 768px) {
+  
+  .sticky-atc {
+    --sticky-atc-width: 485px;
+    width: var(--sticky-atc-width);
+    padding: 12px;
+    bottom: calc(var(--gutter-content) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--btn-inspired-border-radius);
+    box-shadow: 0 6px 12px 1px rgba(0, 0, 0, 0.12);
+  }
+  .sticky-atc--hide-on-mobile {
+    display: flex;
+  }
+  .sticky-atc--start {
+    inset-inline-start: var(--container-pad-x);
+    inset-inline-end: auto;
+  }
+  .sticky-atc--center {
+    inset-inline-start: calc(50% - var(--sticky-atc-width) / 2);
+    inset-inline-end: auto;
+  }
+  .sticky-atc--end {
+    inset-inline-start: auto;
+    inset-inline-end: var(--container-pad-x);
+  }
+  .sticky-atc__image:not(:empty) {
+    display: block;
+  }
+  .sticky-atc__error {
+    inset-inline-end: 0;
+  }
+}
+.sticky-quick-add{padding:16px 0 13px;background:#fff;left:0;right:0;top:0;z-index:4;opacity:0;transition:.3s;position:fixed;transform:translateY(-100%);height:fit-content}
+.sticky-quick-add .container,.sticky-quick-add .flex{display:flex;align-items:center;     justify-content: space-between;}
+.sticky-mode{top:137px;opacity:1;padding:16px}
+.sticky-mode.sticky-up{top:48px}
+.sticky-quick-add .product-info {
+  font: 500 18px / 110% RoobertPRO;
+  letter-spacing: -.02em;
+  flex-direction: column;
+}
+.sticky-quick-add .product-info__value * {
+  margin-left: 0;
+}
+.sticky-quick-add .product-info + .product-info,
+html[dir='rtl'] .sticky-quick-add .product-info {
+  margin-left: 40px;
+}
+.sticky-quick-add .product-info__label {
+  color: #adb3bc;
+  margin-bottom: 8px;
+  font: 500 16px/140% RoobertPRO;
+}
+.sticky-quick-add .product-info__value {
+  display: flex;
+  align-items: center;
+}
+.sticky-quick-add .product-info__value > span {
+  height: 16px;
+  width: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: none;
+}
+.sticky-quick-add .product-info__value > span:has(.triangle),
+.sticky-quick-add .product-info__value .product-color_swatch.color_swatch_item.color_active {
+  height: 22px;
+  width: 22px;
+  min-width: 22px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+.sticky-quick-add .product-info__value[data-meta='#fdfdff'] > span,
+.sticky-quick-add .product-info__value[data-meta='#f8f9f9'] > span {
+  border: 1px solid #ccc;
+}
+.sticky-quick-add .price .money {
+  font-size: 16px;
+}
+.sticky-quick-add .btn-add-stick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 143px;
+  height: 48px;
+  margin-left: auto;
+  padding: 13px 16px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 110%;
+  font-weight: 500;
+  transition: .3s;
+  background: #000;
+  color: #fff;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.sticky-quick-add.band-page .btn-add-stick{ font: 600 16px / 100% RoobertPRO;letter-spacing:.34px}
+@media (min-width: 992px) {
+  .sticky-quick-add {
+    top: 0;
+    bottom: auto;
+    transform: translateY(-100%);
+  }
+  .sticky-mode {               
+    top: 136px;
+    opacity: 1;
+    transform: translateY(0);
+    padding: 16px;
+  }
+  .sticky-mode.sticky-up {   
+    top: 48px;
+  }
+}
+
+@media (max-width: 991px) {
+  .sticky-quick-add {
+    top: auto;
+    bottom: 0;
+    padding: 16px 0 24px;
+    background-color: #fff;    
+    transform: translateY(100%); 
+  }
+  .sticky-mode {                 
+    top: auto !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  .sticky-mode.sticky-up {       
+    top: auto !important;
+  }
+}
+
+.sticky-quick-add.product .texes-info {
+    display: none;
+}
+  </style>
+</sticky-atc>
+<script>
+(function(){
+  var root=document.querySelector('.sticky-quick-add.product.band-page'); if(!root) return;
+  var moneyFormat=root.dataset.moneyFormat||"{{ shop.money_format | replace: '"','\"' }}";
+  var variants=[]; try{variants=JSON.parse(root.dataset.variants||'[]')}catch(e){}
+  var optionNames=[]; try{optionNames=JSON.parse(root.dataset.options||'[]')}catch(e){}
+  var stickyForm=root.querySelector('form');
+  var idInput=stickyForm&&stickyForm.querySelector('input[name="id"]');
+
+  function fmtMoney(cents){
+  try{
+    if(window.Shopify&&Shopify.formatMoney){
+      var formatted=Shopify.formatMoney(cents,moneyFormat);
+      var symbol=(window.Currency&&window.Currency.currentCurrency)||(window.Shopify&&Shopify.currency&&Shopify.currency.active)||'$';
+      if(formatted.indexOf('$')===-1 && formatted.indexOf(symbol)===-1){
+        formatted=symbol+formatted;
+      }
+      return formatted;
+    }
+    return'$'+(cents/100).toFixed(2);
+  }catch(e){
+    return'$'+(cents/100).toFixed(2);
+  }
+}
+  function setPrice(cents){root.querySelectorAll('.price .money').forEach(function(m){m.textContent=fmtMoney(cents)});}
+
+  function getSwatchStyle(label){
+    var picker=document.querySelector('variant-picker'); if(!picker) return {};
+    var fs=picker.querySelector('.option-selector[data-option="'+label.replace(/"/g,'\\"')+'"]'); if(!fs) return {};
+    var checked=fs.querySelector('input.js-option:checked');
+    var lab=checked&&fs.querySelector('label[for="'+checked.id.replace(/"/g,'\\"')+'"]');
+    if(!lab) return {};
+    var cs=getComputedStyle(lab);
+    var bgColor=(cs.getPropertyValue('--swatch-background-color')||'').trim();
+    var bgImage=(cs.getPropertyValue('--swatch-background-image')||'').trim();
+    return {bgColor:bgColor,bgImage:bgImage};
+  }
+
+  function setOptions(v){
+    var blocks=root.querySelectorAll('.form-option');
+    blocks.forEach(function(b,i){
+      var label=b.getAttribute('data-option-name')||(optionNames[i]||'');
+      var val=(v.options&&v.options[i])||'';
+      var valueEl=b.querySelector('.product-info__value'); if(!valueEl) return;
+      var isColor=/color|colour|colore|couleur|колір|اللون|צבע/i.test(label);
+      if(!isColor){valueEl.textContent=val;return}
+      valueEl.innerHTML='<span></span>'+val;
+      valueEl.setAttribute('data-meta','');
+      var dot=valueEl.querySelector('span');
+      var s=getSwatchStyle(label);
+      if(s.bgImage){dot.style.backgroundImage=s.bgImage;dot.style.backgroundSize='cover';dot.style.backgroundPosition='center'}
+      if(s.bgColor){dot.style.background=s.bgColor;valueEl.setAttribute('data-meta',s.bgColor)}
+    });
+  }
+
+  function setBtn(v){
+    var btn=stickyForm?stickyForm.querySelector('button.add-to-cart'):root.querySelector('a.add-to-cart');
+    if(!btn) return;
+    if(v&&v.available){btn.disabled=false;btn.classList.remove('disabled');btn.textContent="{{ add_to_cart_text | strip }}"}
+    else if(v){btn.disabled=true;btn.classList.add('disabled');btn.textContent="{{ 'products.variant.no_stock' | t | strip }}"}
+  }
+
+  function updateByVariant(v){
+    if(!v) return;
+    if(idInput) idInput.value=v.id;
+    setPrice(v.price);
+    setOptions(v);
+    setBtn(v);
+    root.setAttribute('data-current-variant',v.id);
+  }
+
+  function findVariantById(id){
+    id=Number(id);
+    for(var i=0;i<variants.length;i++){if(Number(variants[i].id)===id)return variants[i]}
+    return null;
+  }
+
+  document.addEventListener('variant:change',function(ev){var v=ev.detail&&ev.detail.variant; if(v) updateByVariant(v)},false);
+  document.addEventListener('product:variant-change',function(ev){var v=ev.detail&&ev.detail.variant; if(v) updateByVariant(v)},false);
+
+  var idInputs=document.querySelectorAll('form[action="/cart/add"] [name="id"], form.js-product-form [name="id"]');
+  idInputs.forEach(function(inp){inp.addEventListener('change',function(){var v=findVariantById(this.value); updateByVariant(v)})});
+
+  var curId=root.getAttribute('data-current-variant'); if(curId){var v=findVariantById(curId); if(v) updateByVariant(v)}
+})();
+(function(){
+  var el=document.querySelector('.sticky-quick-add.product.band-page'); if(!el) return;
+  var last=0;
+  var mainAddToCart=document.querySelector('.product-form button.add-to-cart, .product-form .add-to-cart, form[action="/cart/add"] button[type="submit"]');
+  var footer=null;
+  
+  function findFooter(){
+    footer=document.getElementById('pagefooter')||document.querySelector('footer, .footer');
+    return footer;
+  }
+  
+  findFooter();
+  setTimeout(findFooter,500);
+  
+  var onScroll=function(){
+    var y=window.scrollY||0;
+    var isMobile=window.innerWidth<992;
+    var showSticky=y>0;
+    
+    if(mainAddToCart){
+      var rect=mainAddToCart.getBoundingClientRect();
+      var inViewport=rect.top>=0 && rect.bottom<=(window.innerHeight||document.documentElement.clientHeight);
+      showSticky=showSticky && !inViewport;
+    }
+    
+    if(isMobile && footer){
+      var footerRect=footer.getBoundingClientRect();
+      var viewportHeight=window.innerHeight||document.documentElement.clientHeight;
+      var docHeight=document.documentElement.scrollHeight;
+      var isAtFooter=footerRect.top<viewportHeight;
+      var scrolledToBottom=(y+viewportHeight)>=(docHeight-200);
+      
+      if(isAtFooter||scrolledToBottom){
+        el.classList.add('at-footer');
+      }else{
+        el.classList.remove('at-footer');
+      }
+    }
+    
+    if(showSticky){el.classList.add('sticky-mode');el.style.opacity=1;el.style.transform='translateY(0)'}
+    else{el.classList.remove('sticky-mode');el.style.opacity=0;el.style.transform='translateY(-100%)'}
+    el.classList.toggle('sticky-up',y>last);last=y;
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
+<style>
+  @media (max-width: 991px) {
+  .sticky-quick-add.at-footer .btn-add-stick {
+     background: white !important; 
+     color:black;
+  }
+  
+
+}
+</style>
